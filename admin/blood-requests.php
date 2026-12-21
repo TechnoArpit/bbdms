@@ -7,6 +7,10 @@ if(strlen($_SESSION['alogin'])==0)
 header('location:index.php');
 }
 else{
+	$statusFilter = isset($_GET['status']) && is_string($_GET['status'])
+		&& in_array($_GET['status'], array('Pending', 'Accepted', 'Declined', 'Completed'), true)
+		? $_GET['status']
+		: '';
 
 
  ?>
@@ -78,7 +82,7 @@ else{
 
 						<!-- Zero Configuration Table -->
 						<div class="panel panel-default">
-							<div class="panel-heading">Blood Info</div>
+							<div class="panel-heading">Blood Info<?php if ($statusFilter !== '') { ?> - <?php echo htmlentities($statusFilter, ENT_QUOTES, 'UTF-8'); ?><?php } ?></div>
 							<div class="panel-body">
 							
 								<table border="1" class="table table-responsive">
@@ -94,15 +98,26 @@ else{
                                             <th>Blood Require For</th>
                                             <th>Message of Requirer</th>
                                             <th>Apply Date</th>
+                                            <th>Status</th>
                                         </tr>
                                     </thead>
                                    
                                     <tbody>
                                        
-                                        <tr><?php
+                                        <?php
                                           
-$sql="SELECT tblbloodrequirer.BloodDonarID,tblbloodrequirer.name,tblbloodrequirer.EmailId,tblbloodrequirer.ContactNumber,tblbloodrequirer.BloodRequirefor,tblbloodrequirer.Message,tblbloodrequirer.ApplyDate,tblblooddonars.id as donid,tblblooddonars.FullName,tblblooddonars.MobileNumber,tblblooddonars.BloodGroup  from  tblbloodrequirer join tblblooddonars on tblblooddonars.id=tblbloodrequirer.BloodDonarID where tblblooddonars.FullName like '%$sdata%' || tblblooddonars.MobileNumber like '%$sdata%'";
-$query = $dbh -> prepare($sql);
+$sql = 'SELECT r.BloodDonarID, r.name, r.EmailId, r.ContactNumber, r.BloodRequirefor,
+		r.Message, r.ApplyDate, r.Status, d.id AS donid, d.FullName, d.MobileNumber, d.BloodGroup
+	FROM tblbloodrequirer AS r
+	INNER JOIN tblblooddonars AS d ON d.id = r.BloodDonarID';
+if ($statusFilter !== '') {
+	$sql .= ' WHERE r.Status = :status';
+}
+$sql .= ' ORDER BY r.ApplyDate DESC';
+$query = $dbh->prepare($sql);
+if ($statusFilter !== '') {
+	$query->bindValue(':status', $statusFilter, PDO::PARAM_STR);
+}
 $query->execute();
 $results=$query->fetchAll(PDO::FETCH_OBJ);
 $cnt=1;
@@ -126,10 +141,22 @@ foreach($results as $row)
                                             <td>
                                               <?php  echo htmlentities($row->ApplyDate);?>  
                                             </td>
+                                            <td>
+												<?php
+												$statusClasses = array(
+													'Pending' => 'warning',
+													'Accepted' => 'success',
+													'Declined' => 'danger',
+													'Completed' => 'primary'
+												);
+												$statusClass = isset($statusClasses[$row->Status]) ? $statusClasses[$row->Status] : 'default';
+												?>
+												<span class="label label-<?php echo htmlentities($statusClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlentities($row->Status, ENT_QUOTES, 'UTF-8'); ?></span>
+											</td>
                                         </tr>
                                     <?php $cnt=$cnt+1;}} else {?>
                                         <tr>
-                                            <th colspan="8" style="color:red;"> No Record found</th>
+                                            <th colspan="11" style="color:red;"> No Record found</th>
                                         </tr>
                                     <?php } ?>
                                     </tbody>

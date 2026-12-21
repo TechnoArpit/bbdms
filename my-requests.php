@@ -11,8 +11,12 @@ if ($uid <= 0) {
 	exit;
 }
 
-$sql = 'SELECT r.name, r.EmailId, r.ContactNumber, r.Status, r.ApplyDate,
-		d.FullName AS DonorName, d.BloodGroup
+$sql = 'SELECT r.Status, r.ApplyDate,
+		d.FullName AS DonorName,
+		d.BloodGroup AS DonorBloodGroup,
+		d.MobileNumber AS DonorPhone,
+		d.EmailId AS DonorEmail,
+		d.Address AS DonorAddress
 	FROM tblbloodrequirer AS r
 	INNER JOIN tblblooddonars AS d ON d.id = r.BloodDonarID
 	WHERE r.EmailId = (SELECT EmailId FROM tblblooddonars WHERE id = :uid)
@@ -91,19 +95,19 @@ $requests = $query->fetchAll(PDO::FETCH_OBJ);
 							?>
 								<tr>
 									<td><?php echo htmlentities($request->DonorName, ENT_QUOTES, 'UTF-8'); ?></td>
-									<td><?php echo htmlentities($request->BloodGroup, ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo htmlentities($request->DonorBloodGroup, ENT_QUOTES, 'UTF-8'); ?></td>
 									<td><span class="badge badge-<?php echo htmlentities($statusClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlentities($status, ENT_QUOTES, 'UTF-8'); ?></span></td>
 									<td><?php echo htmlentities($request->ApplyDate, ENT_QUOTES, 'UTF-8'); ?></td>
 									<td>
 										<?php if ($status === 'Accepted') {
-											$phoneForCall = preg_replace('/[^0-9+]/', '', (string) $request->ContactNumber);
-											$phoneForWhatsapp = preg_replace('/\D/', '', (string) $request->ContactNumber);
+											$phoneForCall = preg_replace('/[^0-9+]/', '', (string) $request->DonorPhone);
+											$phoneForWhatsapp = preg_replace('/\D/', '', (string) $request->DonorPhone);
 											if ($phoneForWhatsapp !== '' && substr($phoneForWhatsapp, 0, 3) !== '977') {
 												$phoneForWhatsapp = '977' . ltrim($phoneForWhatsapp, '0');
 											}
 										?>
-											<div><?php echo htmlentities($request->ContactNumber, ENT_QUOTES, 'UTF-8'); ?></div>
-											<div><?php echo htmlentities($request->EmailId, ENT_QUOTES, 'UTF-8'); ?></div>
+											<div><?php echo htmlentities($request->DonorPhone, ENT_QUOTES, 'UTF-8'); ?></div>
+											<div><?php echo htmlentities($request->DonorEmail, ENT_QUOTES, 'UTF-8'); ?></div>
 											<?php if ($phoneForCall !== '') { ?>
 												<a class="btn btn-success btn-sm mt-1" href="tel:<?php echo htmlentities($phoneForCall, ENT_QUOTES, 'UTF-8'); ?>">Call</a>
 											<?php } ?>

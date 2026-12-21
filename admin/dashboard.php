@@ -7,6 +7,22 @@ if(strlen($_SESSION['alogin'])==0)
 header('location:index.php');
 }
 else{
+	$pendingRequestQuery = $dbh->prepare("SELECT COUNT(*) FROM tblbloodrequirer WHERE Status = 'Pending'");
+	$pendingRequestQuery->execute();
+	$pendingRequestCount = (int) $pendingRequestQuery->fetchColumn();
+
+	$acceptedRequestQuery = $dbh->prepare("SELECT COUNT(*) FROM tblbloodrequirer WHERE Status = 'Accepted'");
+	$acceptedRequestQuery->execute();
+	$acceptedRequestCount = (int) $acceptedRequestQuery->fetchColumn();
+
+	$completedDonationQuery = $dbh->prepare("SELECT COUNT(*) FROM tblbloodrequirer WHERE Status = 'Completed'");
+	$completedDonationQuery->execute();
+	$completedDonationCount = (int) $completedDonationQuery->fetchColumn();
+
+	$locationEnabledDonorQuery = $dbh->prepare('SELECT COUNT(*) FROM tblblooddonars
+		WHERE is_location_enabled = 1 AND latitude IS NOT NULL AND longitude IS NOT NULL');
+	$locationEnabledDonorQuery->execute();
+	$locationEnabledDonorCount = (int) $locationEnabledDonorQuery->fetchColumn();
 	?>
 <!doctype html>
 <html lang="en" class="no-js">
@@ -85,7 +101,7 @@ $results1=$query1->fetchAll(PDO::FETCH_OBJ);
 $regbd=$query1->rowCount();
 ?>
 													<div class="stat-panel-number h1 "><?php echo htmlentities($regbd);?></div>
-													<div class="stat-panel-title text-uppercase">Registered Blood Group</div>
+													<div class="stat-panel-title text-uppercase">Registered Donors</div>
 												</div>
 											</div>
 											<a href="donor-list.php" class="block-anchor panel-footer text-center">Full Detail &nbsp; <i class="fa fa-arrow-right"></i></a>
@@ -103,7 +119,7 @@ $results6=$query6->fetchAll(PDO::FETCH_OBJ);
 $query=$query6->rowCount();
 ?>
 													<div class="stat-panel-number h1 "><?php echo htmlentities($query);?></div>
-													<div class="stat-panel-title text-uppercase">Total Quries</div>
+													<div class="stat-panel-title text-uppercase">Total Queries</div>
 												</div>
 											</div>
 											<a href="manage-conactusquery.php" class="block-anchor panel-footer text-center">Full Detail &nbsp; <i class="fa fa-arrow-right"></i></a>
@@ -130,6 +146,50 @@ $totalreuqests=$query6->rowCount();
 									</div>
 
 
+									<div class="col-md-4">
+										<div class="panel panel-default">
+											<div class="panel-body bk-warning text-light">
+												<div class="stat-panel text-center">
+													<div class="stat-panel-number h1"><?php echo htmlentities($pendingRequestCount); ?></div>
+													<div class="stat-panel-title text-uppercase">Pending Blood Requests</div>
+												</div>
+											</div>
+											<a href="blood-requests.php?status=Pending" class="block-anchor panel-footer text-center">Full Detail &nbsp; <i class="fa fa-arrow-right"></i></a>
+										</div>
+									</div>
+									<div class="col-md-4">
+										<div class="panel panel-default">
+											<div class="panel-body bk-success text-light">
+												<div class="stat-panel text-center">
+													<div class="stat-panel-number h1"><?php echo htmlentities($acceptedRequestCount); ?></div>
+													<div class="stat-panel-title text-uppercase">Accepted Requests</div>
+												</div>
+											</div>
+											<a href="blood-requests.php?status=Accepted" class="block-anchor panel-footer text-center">Full Detail &nbsp; <i class="fa fa-arrow-right"></i></a>
+										</div>
+									</div>
+									<div class="col-md-4">
+										<div class="panel panel-default">
+											<div class="panel-body bk-info text-light">
+												<div class="stat-panel text-center">
+													<div class="stat-panel-number h1"><?php echo htmlentities($completedDonationCount); ?></div>
+													<div class="stat-panel-title text-uppercase">Completed Donations</div>
+												</div>
+											</div>
+											<a href="blood-requests.php?status=Completed" class="block-anchor panel-footer text-center">Full Detail &nbsp; <i class="fa fa-arrow-right"></i></a>
+										</div>
+									</div>
+									<div class="col-md-4">
+										<div class="panel panel-default">
+											<div class="panel-body bk-primary text-light">
+												<div class="stat-panel text-center">
+													<div class="stat-panel-number h1"><?php echo htmlentities($locationEnabledDonorCount); ?></div>
+													<div class="stat-panel-title text-uppercase">Location-Enabled Donors</div>
+												</div>
+											</div>
+											<a href="donor-map.php" class="block-anchor panel-footer text-center">View Map &nbsp; <i class="fa fa-arrow-right"></i></a>
+										</div>
+									</div>
 
 
 
