@@ -3,13 +3,58 @@
 session_start();
 error_reporting(0);
 include('includes/config.php');
-if (strlen($_SESSION['bbdmsdid']==0)) {
-  header('location:logout.php');
-  } else{
+$uid = isset($_SESSION['bbdmsdid']) && is_numeric($_SESSION['bbdmsdid'])
+	? (int) $_SESSION['bbdmsdid']
+	: 0;
+if ($uid <= 0) {
+	header('location:logout.php');
+	exit;
+}
 
+$actionMessage = '';
+$actionMessageClass = 'info';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	$requestId = isset($_POST['request_id']) && is_string($_POST['request_id']) && ctype_digit($_POST['request_id'])
+		? (int) $_POST['request_id']
+		: 0;
+	$action = isset($_POST['request_action']) && is_string($_POST['request_action'])
+		? $_POST['request_action']
+		: '';
+	$statusUpdates = array(
+		'accept' => array('Accepted', 'Pending'),
+		'decline' => array('Declined', 'Pending'),
+		'complete' => array('Completed', 'Accepted')
+	);
 
-
-  ?>
+	if ($requestId <= 0 || !isset($statusUpdates[$action])) {
+		$actionMessage = 'Invalid request action. Please try again.';
+		$actionMessageClass = 'danger';
+	} else {
+		list($newStatus, $expectedStatus) = $statusUpdates[$action];
+		try {
+			$updateQuery = $dbh->prepare('UPDATE tblbloodrequirer
+				SET Status = :status, IsRead = 1, RespondedAt = NOW()
+				WHERE ID = :rid AND BloodDonarID = :uid AND Status = :current_status');
+			$updateQuery->execute(array(
+				':status' => $newStatus,
+				':rid' => $requestId,
+				':uid' => $uid,
+				':current_status' => $expectedStatus
+			));
+			if ($updateQuery->rowCount() > 0) {
+				$actionMessage = 'Request status updated to ' . $newStatus . '.';
+				$actionMessageClass = 'success';
+			} else {
+				$actionMessage = 'This request was not found or has already been updated.';
+				$actionMessageClass = 'warning';
+			}
+		} catch (PDOException $exception) {
+			$actionMessage = 'Unable to update the request. Please try again.';
+			$actionMessageClass = 'danger';
+		}
+	}
+}
+?>
 <!DOCTYPE html>
 <html lang="zxx">
 
@@ -93,55 +138,109 @@ return true;
 				
 				<div class="contact-right-w3l appoint-form" style="width:100% !important;">
 					<h5 class="title-w3 text-center mb-5">Below is the detail of Blood Requirer.</h5>
+					<?php if ($actionMessage !== '') { ?>
+						<div class="alert alert-<?php echo htmlentities($actionMessageClass, ENT_QUOTES, 'UTF-8'); ?>" role="alert">
+							<?php echo htmlentities($actionMessage, ENT_QUOTES, 'UTF-8'); ?>
+						</div>
+					<?php } ?>
 					<table border="1" class="table table-bordered">
-                                    <thead>
-                                         <tr>
-                                         	<th>S.No</th>
-                                          
-                                            <th>Name</th>
-                                            <th>Mobile Number</th>
-                                            <th>Email</th>
-                                            <th>Blood Require For</th>
-                                            <th>Message</th>
-                                            <th>Apply Date</th>
-                                        </tr>
-                                    </thead>
-                                   
-                                    <tbody>
-                                       
-                                        <tr><?php
-                                          $uid=$_SESSION['bbdmsdid'];
-$sql="SELECT tblbloodrequirer.BloodDonarID,tblbloodrequirer.name,tblbloodrequirer.EmailId,tblbloodrequirer.ContactNumber,tblbloodrequirer.BloodRequirefor,tblbloodrequirer.Message,tblbloodrequirer.ApplyDate,tblblooddonars.id as donid from  tblbloodrequirer join tblblooddonars on tblblooddonars.id=tblbloodrequirer.BloodDonarID where tblbloodrequirer.BloodDonarID=:uid";
-$query = $dbh -> prepare($sql);
-$query->bindParam(':uid',$uid,PDO::PARAM_STR);
-$query->execute();
-$results=$query->fetchAll(PDO::FETCH_OBJ);
-$cnt=1;
-if($query->rowCount() > 0)
-{
-foreach($results as $row)
-{               ?>
-                                            <td><?php echo htmlentities($cnt);?></td>
-                                        <td><?php  echo htmlentities($row->name);?></td>
-                                             <td><?php  echo htmlentities($row->ContactNumber);?></td>
-                                             <td><?php  echo htmlentities($row->EmailId);?></td>
-                                          <td><?php  echo htmlentities($row->BloodRequirefor);?></td>
-                                          
-                     
-                 <td><?php  echo htmlentities($row->Message);?> 
-                  </td>
-                               
-                                            <td>
-                                              <?php  echo htmlentities($row->ApplyDate);?>  
-                                            </td>
-                                        </tr>
-                                    <?php $cnt=$cnt+1;}} else {?>
-                                        <tr>
-                                            <th colspan="8" style="color:red;"> No Record found</th>
-                                        </tr>
-                                    <?php } ?>
-                                    </tbody>
-                                </table>
+						<thead>
+							<tr>
+								<th>S.No</th>
+								<th>Name</th>
+								<th>Mobile Number</th>
+								<th>Email</th>
+								<th>Blood Require For</th>
+								<th>Message</th>
+								<th>Apply Date</th>
+								<th>Status</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php
+							$sql = 'SELECT ID, name, EmailId, ContactNumber, BloodRequirefor, Message, ApplyDate, Status
+								FROM tblbloodrequirer
+								WHERE BloodDonarID = :uid
+								ORDER BY ApplyDate DESC';
+							$query = $dbh->prepare($sql);
+							$query->bindValue(':uid', $uid, PDO::PARAM_INT);
+							$query->execute();
+							$results = $query->fetchAll(PDO::FETCH_OBJ);
+							$cnt = 1;
+							if ($results) {
+								foreach ($results as $row) {
+									$requestStatus = isset($row->Status) ? $row->Status : '';
+									$statusClasses = array(
+										'Pending' => 'warning',
+										'Accepted' => 'success',
+										'Declined' => 'danger',
+										'Completed' => 'primary'
+									);
+									$statusClass = isset($statusClasses[$requestStatus]) ? $statusClasses[$requestStatus] : 'secondary';
+									$phoneForCall = preg_replace('/[^0-9+]/', '', (string) $row->ContactNumber);
+									$phoneForWhatsapp = preg_replace('/\D/', '', (string) $row->ContactNumber);
+									if ($phoneForWhatsapp !== '' && substr($phoneForWhatsapp, 0, 3) !== '977') {
+										$phoneForWhatsapp = '977' . ltrim($phoneForWhatsapp, '0');
+									}
+							?>
+								<tr>
+									<td><?php echo htmlentities($cnt, ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo htmlentities($row->name, ENT_QUOTES, 'UTF-8'); ?></td>
+									<td>
+										<?php if ($requestStatus === 'Accepted') { ?>
+											<?php echo htmlentities($row->ContactNumber, ENT_QUOTES, 'UTF-8'); ?>
+											<?php if ($phoneForCall !== '') { ?>
+												<br><a class="btn btn-success btn-sm mt-1" href="tel:<?php echo htmlentities($phoneForCall, ENT_QUOTES, 'UTF-8'); ?>">Call</a>
+											<?php } ?>
+											<?php if ($phoneForWhatsapp !== '') { ?>
+												<br><a class="btn btn-success btn-sm mt-1" href="https://wa.me/<?php echo rawurlencode($phoneForWhatsapp); ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+											<?php } ?>
+										<?php } elseif ($requestStatus === 'Pending') { ?>
+											Accept to view
+										<?php } else { ?>
+											&mdash;
+										<?php } ?>
+									</td>
+									<td>
+										<?php if ($requestStatus === 'Accepted') { ?>
+											<?php echo htmlentities($row->EmailId, ENT_QUOTES, 'UTF-8'); ?>
+										<?php } elseif ($requestStatus === 'Pending') { ?>
+											Accept to view
+										<?php } else { ?>
+											&mdash;
+										<?php } ?>
+									</td>
+									<td><?php echo htmlentities($row->BloodRequirefor, ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><?php echo nl2br(htmlentities($row->Message, ENT_QUOTES, 'UTF-8')); ?></td>
+									<td><?php echo htmlentities($row->ApplyDate, ENT_QUOTES, 'UTF-8'); ?></td>
+									<td><span class="badge badge-<?php echo htmlentities($statusClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlentities($requestStatus, ENT_QUOTES, 'UTF-8'); ?></span></td>
+									<td>
+										<?php if ($requestStatus === 'Pending') { ?>
+											<form method="post" class="d-inline">
+												<input type="hidden" name="request_id" value="<?php echo (int) $row->ID; ?>">
+												<button type="submit" name="request_action" value="accept" class="btn btn-success btn-sm">Accept</button>
+												<button type="submit" name="request_action" value="decline" class="btn btn-danger btn-sm">Decline</button>
+											</form>
+										<?php } elseif ($requestStatus === 'Accepted') { ?>
+											<form method="post" class="d-inline">
+												<input type="hidden" name="request_id" value="<?php echo (int) $row->ID; ?>">
+												<button type="submit" name="request_action" value="complete" class="btn btn-primary btn-sm">Mark Donated / Completed</button>
+											</form>
+										<?php } ?>
+									</td>
+								</tr>
+							<?php
+									$cnt++;
+								}
+							} else {
+							?>
+								<tr>
+									<td colspan="9" class="text-danger">No requests found.</td>
+								</tr>
+							<?php } ?>
+						</tbody>
+					</table>
 				</div>
 				<div class="clerafix"></div>
 			</div>
@@ -185,4 +284,4 @@ foreach($results as $row)
 
 </body>
 
-</html><?php } ?>
+</html>
