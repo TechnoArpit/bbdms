@@ -1,5 +1,13 @@
 <?php error_reporting(0);
-session_start(); ?>
+session_start();
+$pendingRequestCount = 0;
+if (isset($_SESSION['bbdmsdid']) && is_numeric($_SESSION['bbdmsdid']) && (int) $_SESSION['bbdmsdid'] > 0) {
+    $pendingRequestQuery = $dbh->prepare("SELECT COUNT(*) FROM tblbloodrequirer WHERE BloodDonarID = :uid AND Status = 'Pending' AND IsRead = 0");
+    $pendingRequestQuery->bindValue(':uid', (int) $_SESSION['bbdmsdid'], PDO::PARAM_INT);
+    $pendingRequestQuery->execute();
+    $pendingRequestCount = (int) $pendingRequestQuery->fetchColumn();
+}
+?>
 <!-- header -->
     <header>
         <!-- top-bar -->
@@ -109,7 +117,7 @@ foreach($results as $result)
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown"
                                     aria-haspopup="true" aria-expanded="false">
-                                    My Account
+                                    My Account<?php if ($pendingRequestCount > 0) { ?> <span class="badge badge-danger ml-1"><?php echo $pendingRequestCount; ?></span><?php } ?>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
 
@@ -117,7 +125,7 @@ foreach($results as $result)
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="change-password.php">Change Password</a>
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="request-received.php">Request Received</a>
+                                    <a class="dropdown-item" href="request-received.php">Request Received<?php if ($pendingRequestCount > 0) { ?> <span class="badge badge-danger ml-1"><?php echo $pendingRequestCount; ?></span><?php } ?></a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="logout.php">Logout</a>
                                 </div>
