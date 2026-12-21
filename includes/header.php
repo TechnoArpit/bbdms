@@ -127,6 +127,8 @@ foreach($results as $result)
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="request-received.php">Request Received<?php if ($pendingRequestCount > 0) { ?> <span class="badge badge-danger ml-1"><?php echo $pendingRequestCount; ?></span><?php } ?></a>
                                     <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="my-requests.php">My Requests</a>
+                                    <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="logout.php">Logout</a>
                                 </div>
                             </li>

@@ -3,6 +3,7 @@
 session_start();
 error_reporting(0);
 include('includes/config.php');
+require_once('includes/notifications.php');
 $uid = isset($_SESSION['bbdmsdid']) && is_numeric($_SESSION['bbdmsdid'])
 	? (int) $_SESSION['bbdmsdid']
 	: 0;
@@ -32,21 +33,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	} else {
 		list($newStatus, $expectedStatus) = $statusUpdates[$action];
 		try {
-			$updateQuery = $dbh->prepare('UPDATE tblbloodrequirer
-				SET Status = :status, IsRead = 1, RespondedAt = NOW()
-				WHERE ID = :rid AND BloodDonarID = :uid AND Status = :current_status');
-			$updateQuery->execute(array(
-				':status' => $newStatus,
+			$requesterQuery = $dbh->prepare('SELECT r.name AS RequesterName, r.EmailId AS RequesterEmail, d.FullName AS DonorName
+				FROM tblbloodrequirer AS r
+				INNER JOIN tblblooddonars AS d ON d.id = r.BloodDonarID
+				WHERE r.ID = :rid AND r.BloodDonarID = :uid AND r.Status = :current_status');
+			$requesterQuery->execute(array(
 				':rid' => $requestId,
 				':uid' => $uid,
 				':current_status' => $expectedStatus
 			));
-			if ($updateQuery->rowCount() > 0) {
-				$actionMessage = 'Request status updated to ' . $newStatus . '.';
-				$actionMessageClass = 'success';
-			} else {
+			$requester = $requesterQuery->fetch(PDO::FETCH_OBJ);
+			if (!$requester) {
 				$actionMessage = 'This request was not found or has already been updated.';
 				$actionMessageClass = 'warning';
+			} else {
+				$updateQuery = $dbh->prepare('UPDATE tblbloodrequirer
+					SET Status = :status, IsRead = 1, RespondedAt = NOW()
+					WHERE ID = :rid AND BloodDonarID = :uid AND Status = :current_status');
+				$updateQuery->execute(array(
+					':status' => $newStatus,
+					':rid' => $requestId,
+					':uid' => $uid,
+					':current_status' => $expectedStatus
+				));
+				if ($updateQuery->rowCount() > 0) {
+					if ($newStatus === 'Accepted' || $newStatus === 'Declined') {
+						$notificationSent = bbdmsSendNotification(
+							$requester->RequesterEmail,
+							'Your blood request was ' . strtolower($newStatus),
+							"Hello " . $requester->RequesterName . ",\n\n"
+								. "Your blood request to " . $requester->DonorName . " was " . strtolower($newStatus) . ".\n"
+								. ($newStatus === 'Accepted'
+									? "Log in to BBDMS and open My Account > My Requests to view the donor's contact details.\n"
+									: "You can search for another nearby donor on BBDMS.\n")
+						);
+						if ($notificationSent) {
+							$actionMessage = 'Request ' . strtolower($newStatus) . ' and requester notified by email.';
+							$actionMessageClass = 'success';
+						} else {
+							$actionMessage = 'Request ' . strtolower($newStatus) . ', but the requester notification email could not be sent.';
+							$actionMessageClass = 'warning';
+						}
+					} else {
+						$actionMessage = 'Request status updated to ' . $newStatus . '.';
+						$actionMessageClass = 'success';
+					}
+				} else {
+					$actionMessage = 'This request was not found or has already been updated.';
+					$actionMessageClass = 'warning';
+				}
 			}
 		} catch (PDOException $exception) {
 			$actionMessage = 'Unable to update the request. Please try again.';

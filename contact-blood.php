@@ -2,12 +2,13 @@
 session_start();
 error_reporting(0);
 include('includes/config.php');
+require_once('includes/notifications.php');
 $cid = isset($_GET['cid']) && is_string($_GET['cid']) && ctype_digit($_GET['cid'])
     ? (int) $_GET['cid']
     : 0;
 $donor = null;
 if ($cid > 0) {
-    $donorQuery = $dbh->prepare('SELECT id, FullName FROM tblblooddonars WHERE id = :cid');
+    $donorQuery = $dbh->prepare('SELECT id, FullName, EmailId FROM tblblooddonars WHERE id = :cid');
     $donorQuery->bindValue(':cid', $cid, PDO::PARAM_INT);
     $donorQuery->execute();
     $donor = $donorQuery->fetch(PDO::FETCH_OBJ);
@@ -37,8 +38,17 @@ $query->execute();
 $lastInsertId = $dbh->lastInsertId();
 if($lastInsertId)
 {
-
-echo '<script>alert("Request has been sent. We will contact you shortly.")</script>';
+if (bbdmsSendNotification(
+    $donor->EmailId,
+    'New blood request on BBDMS',
+    "Hello " . $donor->FullName . ",\n\n"
+        . $name . " has submitted a blood request to you.\n"
+        . "Log in to BBDMS and open My Account > Request Received to review the request."
+)) {
+echo '<script>alert("Your request has been sent and the donor has been notified.")</script>';
+} else {
+echo '<script>alert("Your request was saved, but the donor notification email could not be sent.")</script>';
+}
 }
 else 
 {
