@@ -73,9 +73,6 @@ include('includes/config.php');
 					<div class="banner-top3">
 						<div class="banner-info_agile_w3ls">
 							<div class="container">
-						<!-- 		<h3>"Sometimes money cannot save life
-									<span>but donated blood can</span>
-								</h3> -->
 				
 							</div>
 						</div>
@@ -120,7 +117,6 @@ $query = $dbh -> prepare($sql);
 $query->bindParam(':status',$status,PDO::PARAM_STR);
 $query->execute();
 $results=$query->fetchAll(PDO::FETCH_OBJ);
-$cnt=1;
 if($query->rowCount() > 0)
 {
 foreach($results as $result)
@@ -211,13 +207,7 @@ Type O individuals are often called "universal donors" since their blood can be 
 				pager: true,
 				nav: true,
 				speed: 1000,
-				namespace: "callbacks",
-				before: function () {
-					$('.events').append("<li>before event fired.</li>");
-				},
-				after: function () {
-					$('.events').append("<li>after event fired.</li>");
-				}
+				namespace: "callbacks"
 			});
 		});
 	</script>

@@ -24,29 +24,21 @@ $locationEnabledDonorQuery = $dbh->prepare('SELECT COUNT(*) FROM tblblooddonars
 $locationEnabledDonorQuery->execute();
 $locationEnabledDonorCount = (int) $locationEnabledDonorQuery->fetchColumn();
 
-$sql = 'SELECT id FROM tblbloodgroup';
-$query = $dbh->prepare($sql);
-$query->execute();
-$results = $query->fetchAll(PDO::FETCH_OBJ);
-$listedBloodGroupCount = $query->rowCount();
+$listedBloodGroupQuery = $dbh->prepare('SELECT COUNT(*) FROM tblbloodgroup');
+$listedBloodGroupQuery->execute();
+$listedBloodGroupCount = (int) $listedBloodGroupQuery->fetchColumn();
 
-$sql1 = 'SELECT id FROM tblblooddonars';
-$query1 = $dbh->prepare($sql1);
-$query1->execute();
-$results1 = $query1->fetchAll(PDO::FETCH_OBJ);
-$registeredDonorCount = $query1->rowCount();
+$registeredDonorQuery = $dbh->prepare('SELECT COUNT(*) FROM tblblooddonars');
+$registeredDonorQuery->execute();
+$registeredDonorCount = (int) $registeredDonorQuery->fetchColumn();
 
-$sql6 = 'SELECT id FROM tblcontactusquery';
-$query6 = $dbh->prepare($sql6);
-$query6->execute();
-$results6 = $query6->fetchAll(PDO::FETCH_OBJ);
-$contactQueryCount = $query6->rowCount();
+$contactQueryCountQuery = $dbh->prepare('SELECT COUNT(*) FROM tblcontactusquery');
+$contactQueryCountQuery->execute();
+$contactQueryCount = (int) $contactQueryCountQuery->fetchColumn();
 
-$sql6 = 'SELECT ID FROM tblbloodrequirer';
-$query6 = $dbh->prepare($sql6);
-$query6->execute();
-$results6 = $query6->fetchAll(PDO::FETCH_OBJ);
-$totalBloodRequestCount = $query6->rowCount();
+$totalBloodRequestQuery = $dbh->prepare('SELECT COUNT(*) FROM tblbloodrequirer');
+$totalBloodRequestQuery->execute();
+$totalBloodRequestCount = (int) $totalBloodRequestQuery->fetchColumn();
 
 $requestStatusCounts = array(
 	'Pending' => 0,
@@ -82,16 +74,12 @@ while ($row = $donorGroupQuery->fetch(PDO::FETCH_ASSOC)) {
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="theme-color" content="#F1F5F9">
 	<title>BBDMS | Admin Dashboard</title>
 	<link rel="stylesheet" href="css/font-awesome.min.css">
 	<link rel="stylesheet" href="css/bootstrap.min.css">
 	<link rel="stylesheet" href="css/dataTables.bootstrap.min.css">
-	<link rel="stylesheet" href="css/bootstrap-social.css">
-	<link rel="stylesheet" href="css/bootstrap-select.css">
-	<link rel="stylesheet" href="css/fileinput.min.css">
-	<link rel="stylesheet" href="css/awesome-bootstrap-checkbox.css">
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="css/modern-admin.css">
 </head>
@@ -202,11 +190,9 @@ while ($row = $donorGroupQuery->fetch(PDO::FETCH_ASSOC)) {
 	</div>
 
 	<script src="js/jquery.min.js"></script>
-	<script src="js/bootstrap-select.min.js"></script>
 	<script src="js/bootstrap.min.js"></script>
 	<script src="js/jquery.dataTables.min.js"></script>
 	<script src="js/dataTables.bootstrap.min.js"></script>
-	<script src="js/fileinput.js"></script>
 	<script src="js/main.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 	<script>

@@ -1,5 +1,4 @@
 <?php
-//error_reporting(0);
 include('includes/config.php');
 ?>
 
@@ -207,7 +206,7 @@ if($query->rowCount() > 0)
 					<div class="col-md-6 pricing">
 					
 					<div class="price-top">
-						<a href="single.html">
+						<a href="contact-blood.php?cid=<?php echo $result->id; ?>">
 							<img src="images/blood-donor.jpg" alt="Blood Donor" style="border:1px #000 solid" class="img-fluid" />
 						</a>
 						<h3><?php echo htmlentities($result->FullName);?>
@@ -290,13 +289,7 @@ echo htmlentities("No Record Found");
 				pager: true,
 				nav: true,
 				speed: 1000,
-				namespace: "callbacks",
-				before: function () {
-					$('.events').append("<li>before event fired.</li>");
-				},
-				after: function () {
-					$('.events').append("<li>after event fired.</li>");
-				}
+				namespace: "callbacks"
 			});
 		});
 	</script>

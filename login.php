@@ -98,9 +98,6 @@ echo "<script>alert('Invalid Details');</script>";
                                     <input type="password" class="form-control" name="password" id="password" placeholder="" required="">
                                 </div>
                                 <button type="submit" class="btn submit mb-4" name="login">Login</button>
-                            <!--     <p class="forgot-w3ls text-center pb-4">
-                                    <a href="#" class="text-white">Forgot your password?</a>
-                                </p> -->
                                 <p class="account-w3ls text-center pb-4" style="color:#000">
                                     Don't have an account?
                                     <a href="sign-up.php" >Create one now</a>
@@ -131,13 +128,7 @@ echo "<script>alert('Invalid Details');</script>";
 				pager: true,
 				nav: true,
 				speed: 1000,
-				namespace: "callbacks",
-				before: function () {
-					$('.events').append("<li>before event fired.</li>");
-				},
-				after: function () {
-					$('.events').append("<li>after event fired.</li>");
-				}
+				namespace: "callbacks"
 			});
 		});
 	</script>

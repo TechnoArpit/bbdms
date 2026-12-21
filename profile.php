@@ -12,7 +12,6 @@ if (strlen($_SESSION['bbdmsdid']==0)) {
     $uid=$_SESSION['bbdmsdid'];
     $name=$_POST['fullname'];
     $mno=$_POST['mobileno']; 
-    $emailid=$_POST['emailid'];
     $age=$_POST['age']; 
     $gender=$_POST['gender'];
     $bloodgroup=$_POST['bloodgroup']; 

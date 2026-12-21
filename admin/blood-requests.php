@@ -36,7 +36,7 @@ else{
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="description" content="">
 	<meta name="author" content="">
 	<meta name="theme-color" content="#3e454c">
@@ -49,14 +49,6 @@ else{
 	<link rel="stylesheet" href="css/bootstrap.min.css">
 	<!-- Bootstrap Datatables -->
 	<link rel="stylesheet" href="css/dataTables.bootstrap.min.css">
-	<!-- Bootstrap social button library -->
-	<link rel="stylesheet" href="css/bootstrap-social.css">
-	<!-- Bootstrap select -->
-	<link rel="stylesheet" href="css/bootstrap-select.css">
-	<!-- Bootstrap file input -->
-	<link rel="stylesheet" href="css/fileinput.min.css">
-	<!-- Awesome Bootstrap checkbox -->
-	<link rel="stylesheet" href="css/awesome-bootstrap-checkbox.css">
 	<!-- Admin Stye -->
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="css/modern-admin.css">
@@ -103,7 +95,7 @@ else{
 								<?php if ($actionMessage !== '') { ?>
 									<div class="alert alert-<?php echo htmlentities($actionMessageType, ENT_QUOTES, 'UTF-8'); ?>" role="alert"><?php echo htmlentities($actionMessage, ENT_QUOTES, 'UTF-8'); ?></div>
 								<?php } ?>
-								<form method="get" class="form-inline" style="margin-bottom:15px;">
+								<form method="get" class="form-inline admin-filter-form" style="margin-bottom:15px;">
 									<div class="form-group">
 										<label for="statusFilter">Status</label>
 										<select class="form-control" id="statusFilter" name="status">
@@ -116,7 +108,8 @@ else{
 									<button type="submit" class="btn btn-primary">Filter</button>
 								</form>
 							
-								<table border="1" class="table table-responsive">
+								<div class="table-responsive" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+								<table border="1" class="table">
                                     <thead>
                                          <tr>
                                          	<th>S.No</th>
@@ -164,11 +157,11 @@ foreach($results as $row)
                                             <td><?php  echo htmlentities($row->BloodGroup);?></td>
                                         <td><?php  echo htmlentities($row->name);?></td>
                                              <td><?php  echo htmlentities($row->ContactNumber);?></td>
-                                             <td><?php  echo htmlentities($row->EmailId);?></td>
+                                             <td class="table-cell-wrap"><?php  echo htmlentities($row->EmailId);?></td>
                                           <td><?php  echo htmlentities($row->BloodRequirefor);?></td>
                                           
                      
-                 <td><?php  echo htmlentities($row->Message);?> 
+                 <td class="table-cell-wrap"><?php  echo htmlentities($row->Message);?>
                   </td>
                                
                                             <td>
@@ -188,7 +181,7 @@ foreach($results as $row)
 											</td>
 											<td><?php echo $row->RespondedAt ? htmlentities($row->RespondedAt, ENT_QUOTES, 'UTF-8') : '&mdash;'; ?></td>
 											<td>
-												<form method="post" class="form-inline">
+												<form method="post" class="form-inline admin-table-actions">
 													<input type="hidden" name="request_id" value="<?php echo (int) $row->ID; ?>">
 													<div class="form-group">
 														<select class="form-control" name="request_status" aria-label="Override request status">
@@ -209,6 +202,7 @@ foreach($results as $row)
                                     <?php } ?>
                                     </tbody>
                                 </table>
+								</div>
 
 						
 
@@ -226,13 +220,9 @@ foreach($results as $row)
 
 	<!-- Loading Scripts -->
 	<script src="js/jquery.min.js"></script>
-	<script src="js/bootstrap-select.min.js"></script>
 	<script src="js/bootstrap.min.js"></script>
 	<script src="js/jquery.dataTables.min.js"></script>
 	<script src="js/dataTables.bootstrap.min.js"></script>
-	<script src="js/Chart.min.js"></script>
-	<script src="js/fileinput.js"></script>
-	<script src="js/chartData.js"></script>
 	<script src="js/main.js"></script>
 </body>
 </html>

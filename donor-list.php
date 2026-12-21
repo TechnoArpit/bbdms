@@ -86,7 +86,6 @@ $query = $dbh -> prepare($sql);
 $query->bindParam(':status',$status,PDO::PARAM_STR);
 $query->execute();
 $results=$query->fetchAll(PDO::FETCH_OBJ);
-$cnt=1;
 if($query->rowCount() > 0)
 {
 foreach($results as $result)
@@ -172,13 +171,7 @@ foreach($results as $result)
 				pager: true,
 				nav: true,
 				speed: 1000,
-				namespace: "callbacks",
-				before: function () {
-					$('.events').append("<li>before event fired.</li>");
-				},
-				after: function () {
-					$('.events').append("<li>after event fired.</li>");
-				}
+				namespace: "callbacks"
 			});
 		});
 	</script>

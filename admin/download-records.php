@@ -1,6 +1,5 @@
 <?php 
 session_start();
-//error_reporting(0);
 session_regenerate_id(true);
 include('includes/config.php');
 
@@ -9,6 +8,7 @@ if(strlen($_SESSION['alogin'])==0)
 	header("Location: index.php"); //
 	}
 	else{?>
+<div class="table-responsive" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
 <table border="1">
 									<thead>
 										<tr>
@@ -39,16 +39,16 @@ foreach($results as $result)
 
 echo '  
 <tr>  
-<td>'.$cnt.'</td> 
-<td>'.$complainNumber= $result->FullName.'</td> 
-<td>'.	$MobileNumber= $result->MobileNumber.'</td> 
-<td>'.$EmailId= $result->EmailId.'</td> 
-<td>'.$Gender= $result->Gender.'</td> 
-<td>'.$Age= $result->Age.'</td> 
- <td>'.$BloodGroup=$result->BloodGroup.'</td>	
-  <td>'.$BloodGroup=$result->Address.'</td>	 
-   <td>'.$BloodGroup=$result->Message.'</td>	
-  <td>'.$BloodGroup=$result->PostingDate.'</td>	 					
+<td>'.$cnt.'</td>
+<td>'.$result->FullName.'</td>
+<td>'.$result->MobileNumber.'</td>
+<td>'.$result->EmailId.'</td>
+<td>'.$result->Gender.'</td>
+<td>'.$result->Age.'</td>
+ <td>'.$result->BloodGroup.'</td>
+  <td>'.$result->Address.'</td>
+   <td>'.$result->Message.'</td>
+  <td>'.$result->PostingDate.'</td>
 </tr>  
 ';
 header("Content-type: application/octet-stream");
@@ -60,4 +60,5 @@ header("Expires: 0");
 	}
 ?>
 </table>
+</div>
 <?php } ?>

@@ -63,7 +63,7 @@ try {
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="theme-color" content="#3e454c">
 	<title>BBDMS | Donor Map</title>
 	<link rel="stylesheet" href="css/font-awesome.min.css">
@@ -93,7 +93,7 @@ try {
 				<div class="panel panel-default">
 					<div class="panel-heading">Filter Donor Locations</div>
 					<div class="panel-body">
-						<form method="get" class="row">
+						<form method="get" class="row admin-filter-form">
 							<div class="col-md-4">
 								<div class="form-group">
 									<label for="bloodgroup">Blood Group</label>

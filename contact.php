@@ -149,13 +149,7 @@ echo "<script>alert('Something went wrong. Please try again.');</script>";
 				pager: true,
 				nav: true,
 				speed: 1000,
-				namespace: "callbacks",
-				before: function () {
-					$('.events').append("<li>before event fired.</li>");
-				},
-				after: function () {
-					$('.events').append("<li>after event fired.</li>");
-				}
+				namespace: "callbacks"
 			});
 		});
 	</script>

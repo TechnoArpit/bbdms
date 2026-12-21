@@ -17,9 +17,9 @@ $query= $dbh -> prepare($sql);
 $query-> bindParam(':uid', $uid, PDO::PARAM_STR);
 $query-> bindParam(':cpassword', $cpassword, PDO::PARAM_STR);
 $query-> execute();
-$results = $query -> fetchAll(PDO::FETCH_OBJ);
+$donor = $query->fetch(PDO::FETCH_ASSOC);
 
-if($query -> rowCount() > 0)
+if($donor)
 {
 $con="update tblblooddonars set Password=:newpassword where id=:uid";
 $chngpwd1 = $dbh->prepare($con);

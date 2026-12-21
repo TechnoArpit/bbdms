@@ -75,7 +75,7 @@ $msg="Record deleted Successfully ";
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="description" content="">
 	<meta name="author" content="">
 	<meta name="theme-color" content="#3e454c">
@@ -88,14 +88,6 @@ $msg="Record deleted Successfully ";
 	<link rel="stylesheet" href="css/bootstrap.min.css">
 	<!-- Bootstrap Datatables -->
 	<link rel="stylesheet" href="css/dataTables.bootstrap.min.css">
-	<!-- Bootstrap social button library -->
-	<link rel="stylesheet" href="css/bootstrap-social.css">
-	<!-- Bootstrap select -->
-	<link rel="stylesheet" href="css/bootstrap-select.css">
-	<!-- Bootstrap file input -->
-	<link rel="stylesheet" href="css/fileinput.min.css">
-	<!-- Awesome Bootstrap checkbox -->
-	<link rel="stylesheet" href="css/awesome-bootstrap-checkbox.css">
 	<!-- Admin Stye -->
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="css/modern-admin.css">
@@ -142,20 +134,19 @@ $msg="Record deleted Successfully ";
 				else if($msg){?><div class="succWrap"><strong>SUCCESS</strong>:<?php echo htmlentities($msg); ?> </div><?php }?>
 			
 
-								<table id="zctb" class="display table table-striped table-bordered table-hover" cellspacing="0" width="100%">
+								<div class="table-responsive" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+								<table id="zctb" class="display table table-striped table-bordered table-hover donor-list-table" cellspacing="0" width="100%">
 									<thead>
 										<tr>
 										<th>#</th>
 											<th>Name</th>
 											<th>Mobile No</th>
 											<th>Email</th>
-											<th>Age</th>
-											<th>Gender</th>
 											<th>Blood Group</th>
-											<th>address</th>
+											<th>Address</th>
 											<th>Location</th>
-											<th>Message </th>
-											<th>action </th>
+											<th>Message</th>
+											<th>Action</th>
 										</tr>
 									</thead>
 									<tfoot>
@@ -164,13 +155,11 @@ $msg="Record deleted Successfully ";
 										<th>Name</th>
 											<th>Mobile No</th>
 											<th>Email</th>
-											<th>Age</th>
-											<th>Gender</th>
 											<th>Blood Group</th>
-											<th>address</th>
+											<th>Address</th>
 											<th>Location</th>
-											<th>Message </th>
-											<th>action </th>
+											<th>Message</th>
+											<th>Action</th>
 										</tr>
 									</tfoot>
 									<tbody>
@@ -200,42 +189,45 @@ foreach($results as $result)
 										?>
 										<tr>
 											<td><?php echo htmlentities($cnt);?></td>
-											<td><?php echo htmlentities($result->FullName);?></td>
-											<td><?php echo htmlentities($result->MobileNumber);?></td>
-											<td><?php echo htmlentities($result->EmailId);?></td>
-											<td><?php echo htmlentities($result->Gender);?></td>
-											<td><?php echo htmlentities($result->Age);?></td>
-											<td><?php echo htmlentities($result->BloodGroup);?></td>
-											<td><?php echo htmlentities($result->Address);?></td>
 											<td>
+												<?php echo htmlentities($result->FullName);?>
+												<small class="donor-demographics"><?php echo htmlentities($result->Age); ?> / <?php echo htmlentities($result->Gender); ?></small>
+											</td>
+											<td><?php echo htmlentities($result->MobileNumber);?></td>
+											<td class="table-cell-wrap"><?php echo htmlentities($result->EmailId);?></td>
+											<td><?php echo htmlentities($result->BloodGroup);?></td>
+											<td class="table-cell-wrap"><?php echo htmlentities($result->Address);?></td>
+											<td class="donor-location">
 												<span class="label label-<?php echo htmlentities($locationBadge, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlentities($locationLabel, ENT_QUOTES, 'UTF-8'); ?></span>
 												<?php if (!empty($result->location_updated_at)) { ?>
-													<br><small>Updated: <?php echo htmlentities($result->location_updated_at, ENT_QUOTES, 'UTF-8'); ?></small>
+													<small class="donor-location-updated" title="Location updated: <?php echo htmlentities($result->location_updated_at, ENT_QUOTES, 'UTF-8'); ?>">Updated: <?php echo htmlentities($result->location_updated_at, ENT_QUOTES, 'UTF-8'); ?></small>
 												<?php } ?>
-												<form method="post" class="mt-1">
+												<form method="post" class="donor-location-form">
 													<input type="hidden" name="donor_id" value="<?php echo (int) $result->id; ?>">
 													<?php if ($hasLocationCoordinates) { ?>
-														<button type="submit" name="toggle_location" value="1" class="btn btn-xs btn-default">
-															<?php echo $locationIsEnabled ? 'Disable Location' : 'Enable Location'; ?>
+														<button type="submit" name="toggle_location" value="1" class="btn btn-xs btn-default" title="<?php echo $locationIsEnabled ? 'Disable location sharing' : 'Enable location sharing'; ?>">
+															<?php echo $locationIsEnabled ? 'Disable' : 'Enable'; ?>
 														</button>
 													<?php } else { ?>
-														<button type="button" class="btn btn-xs btn-default" disabled title="Coordinates must be saved before location sharing can be toggled">Coordinates required</button>
+														<button type="button" class="btn btn-xs btn-default" disabled title="Coordinates must be saved before location sharing can be toggled">Unavailable</button>
 													<?php } ?>
 												</form>
 											</td>
-											<td><?php echo htmlentities($result->Message);?></td>
+											<td><span class="donor-message" title="<?php echo htmlentities($result->Message, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlentities($result->Message);?></span></td>
 										
 										
 										<td>
+											<div class="donor-actions">
 <?php if($result->status==1)
 {?>
-<a href="donor-list.php?hidden=<?php echo htmlentities($result->id);?>" onclick="return confirm('Do you really want to hiidden this detail')" class="btn btn-primary"> Make it Hidden</a> 
+<a href="donor-list.php?hidden=<?php echo htmlentities($result->id);?>" onclick="return confirm('Do you really want to hiidden this detail')" class="btn btn-primary btn-xs">Hide</a>
 <?php } else {?>
 
-<a href="donor-list.php?public=<?php echo htmlentities($result->id);?>" onclick="return confirm('Do you really want to Public this detail')" class="btn btn-primary"> Make it Public</a>
+<a href="donor-list.php?public=<?php echo htmlentities($result->id);?>" onclick="return confirm('Do you really want to Public this detail')" class="btn btn-primary btn-xs">Publish</a>
 
 <?php } ?>
-<a href="donor-list.php?del=<?php echo htmlentities($result->id);?>" onclick="return confirm('Do you really want to delete this record')" class="btn btn-danger" style="margin-top:1%;"> Delete</a>
+<a href="donor-list.php?del=<?php echo htmlentities($result->id);?>" onclick="return confirm('Do you really want to delete this record')" class="btn btn-danger btn-xs">Delete</a>
+											</div>
 </td>
 
 										</tr>
@@ -243,6 +235,7 @@ foreach($results as $result)
 										
 									</tbody>
 								</table>
+								</div>
 
 						
 
@@ -260,13 +253,9 @@ foreach($results as $result)
 
 	<!-- Loading Scripts -->
 	<script src="js/jquery.min.js"></script>
-	<script src="js/bootstrap-select.min.js"></script>
 	<script src="js/bootstrap.min.js"></script>
 	<script src="js/jquery.dataTables.min.js"></script>
 	<script src="js/dataTables.bootstrap.min.js"></script>
-	<script src="js/Chart.min.js"></script>
-	<script src="js/fileinput.js"></script>
-	<script src="js/chartData.js"></script>
 	<script src="js/main.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 	var sidebarBackdrop = document.querySelector(".admin-sidebar-backdrop");
 
 	function isMobileLayout() {
-		return window.innerWidth < 992;
+		return window.innerWidth <= 1024;
 	}
 
 	function setSidebarOpen(isOpen) {
