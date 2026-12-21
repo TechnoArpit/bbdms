@@ -1,0 +1,246 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+body {
+	font-family: 'Poppins', sans-serif;
+}
+
+body .btn,
+body button,
+body input[type="button"],
+body input[type="submit"] {
+	background-color: #FFFFFF;
+	background-image: none;
+	border: 1px solid #E2E8F0;
+	border-radius: 8px;
+	box-shadow: none;
+	color: #334155;
+	font-family: 'Poppins', sans-serif;
+	font-size: 13px;
+	font-weight: 500;
+	padding: 8px 16px;
+	text-shadow: none;
+	transition: all 0.2s ease;
+}
+
+body .btn:hover,
+body .btn:focus,
+body button:hover,
+body button:focus,
+body input[type="button"]:hover,
+body input[type="submit"]:hover {
+	background-color: #F8FAFC;
+	background-image: none;
+	border-color: #E2E8F0;
+	box-shadow: none;
+	color: #334155;
+}
+
+body .btn-default,
+body .btn-secondary,
+body .btn-outline-secondary,
+body .btn-default:hover,
+body .btn-secondary:hover,
+body .btn-outline-secondary:hover,
+body .btn-default:focus,
+body .btn-secondary:focus,
+body .btn-outline-secondary:focus {
+	background-color: #FFFFFF;
+	background-image: none;
+	border: 1px solid #E2E8F0;
+	box-shadow: none;
+	color: #334155;
+	text-shadow: none;
+}
+
+body .btn-default:hover,
+body .btn-secondary:hover,
+body .btn-outline-secondary:hover,
+body .btn-default:focus,
+body .btn-secondary:focus,
+body .btn-outline-secondary:focus {
+	background-color: #F8FAFC;
+}
+
+body .btn-primary,
+body .btn-primary:hover,
+body .btn-primary:focus,
+body .btn-primary:active {
+	background-color: #0F172A;
+	background-image: none;
+	border-color: #0F172A;
+	box-shadow: none;
+	color: #FFFFFF;
+	text-shadow: none;
+}
+
+body .btn-primary:hover,
+body .btn-primary:focus,
+body .btn-primary:active {
+	background-color: #1E293B;
+	border-color: #1E293B;
+}
+
+body .btn-danger,
+body .btn-danger:hover,
+body .btn-danger:focus,
+body .btn-danger:active {
+	background-color: #DC2626;
+	background-image: none;
+	border-color: #DC2626;
+	box-shadow: none;
+	color: #FFFFFF;
+	text-shadow: none;
+}
+
+body .btn-danger:hover,
+body .btn-danger:focus,
+body .btn-danger:active {
+	background-color: #B91C1C;
+	border-color: #B91C1C;
+}
+
+body .btn-success,
+body .btn-success:hover,
+body .btn-success:focus,
+body .btn-success:active {
+	background-color: #10B981;
+	background-image: none;
+	border-color: #10B981;
+	box-shadow: none;
+	color: #FFFFFF;
+	text-shadow: none;
+}
+
+body .btn-success:hover,
+body .btn-success:focus,
+body .btn-success:active {
+	background-color: #059669;
+	border-color: #059669;
+}
+
+body .btn-sm,
+body .btn-xs {
+	border-radius: 6px;
+	font-size: 12px;
+	padding: 5px 10px;
+}
+
+body .table,
+body table.dataTable {
+	background-color: #FFFFFF;
+	border: 1px solid #E2E8F0;
+	border-collapse: separate;
+	border-radius: 12px;
+	border-spacing: 0;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+	overflow: hidden;
+}
+
+body .table thead th,
+body table.dataTable thead th {
+	background-color: #F8FAFC;
+	border-bottom: 1px solid #E2E8F0;
+	color: #64748B;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	padding: 14px 16px;
+	text-transform: uppercase;
+}
+
+body .table tbody td,
+body table.dataTable tbody td {
+	border-bottom: 1px solid #F1F5F9;
+	color: #334155;
+	font-size: 13.5px;
+	padding: 14px 16px;
+	vertical-align: middle;
+}
+
+body .table.table-bordered th,
+body .table.table-bordered td,
+body table.dataTable th,
+body table.dataTable td {
+	border-left: none !important;
+	border-right: none !important;
+	border-top: none !important;
+}
+
+body .table tbody tr:hover,
+body table.dataTable tbody tr:hover {
+	background-color: #F8FAFC;
+}
+
+body .table td:last-child .btn + .btn,
+body table.dataTable td:last-child .btn + .btn {
+	margin-left: 6px;
+}
+
+body .label,
+body .badge {
+	border-radius: 9999px;
+	display: inline-block;
+	font-size: 11.5px;
+	font-weight: 500;
+	line-height: 1.4;
+	padding: 4px 10px;
+}
+
+body .label-warning,
+body .badge-warning {
+	background-color: #FEF3C7;
+	color: #B45309;
+}
+
+body .label-success,
+body .badge-success {
+	background-color: #D1FAE5;
+	color: #047857;
+}
+
+body .label-danger,
+body .badge-danger {
+	background-color: #FEE2E2;
+	color: #B91C1C;
+}
+
+body .label-primary,
+body .badge-primary {
+	background-color: #DBEAFE;
+	color: #1D4ED8;
+}
+
+body .label-default,
+body .badge-default {
+	background-color: #F1F5F9;
+	color: #475569;
+}
+
+body .dataTables_wrapper .dataTables_filter input,
+body .dataTables_wrapper .dataTables_length select {
+	background: #FFFFFF;
+	border: 1px solid #E2E8F0;
+	border-radius: 8px;
+	box-shadow: none;
+	color: #334155;
+	font-family: 'Poppins', sans-serif;
+	font-size: 13px;
+	padding: 6px 10px;
+}
+
+body .dataTables_wrapper .dataTables_paginate .paginate_button {
+	background: #FFFFFF;
+	border: 1px solid #E2E8F0;
+	border-radius: 8px;
+	color: #334155 !important;
+	font-family: 'Poppins', sans-serif;
+	margin: 0 2px;
+}
+
+body .dataTables_wrapper .dataTables_paginate .paginate_button:hover,
+body .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+	background: #F8FAFC;
+	border-color: #CBD5E1;
+	box-shadow: none;
+	color: #0F172A !important;
+}
