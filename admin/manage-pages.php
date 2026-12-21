@@ -51,6 +51,7 @@ $msg="Page data updated  successfully";
 	<link rel="stylesheet" href="css/awesome-bootstrap-checkbox.css">
 	<!-- Admin Stye -->
 	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/modern-admin.css">
 	<script type="text/JavaScript">
 <!--
 function MM_findObj(n, d) { //v4.01

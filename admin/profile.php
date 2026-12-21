@@ -57,6 +57,7 @@ $query->execute();
 	<link rel="stylesheet" href="css/awesome-bootstrap-checkbox.css">
 	<!-- Admin Stye -->
 	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/modern-admin.css">
 
   <style>
 		.errorWrap {

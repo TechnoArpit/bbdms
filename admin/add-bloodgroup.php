@@ -57,6 +57,7 @@ $error="Something went wrong. Please try again";
 	<link rel="stylesheet" href="css/awesome-bootstrap-checkbox.css">
 	<!-- Admin Stye -->
 	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/modern-admin.css">
   <style>
 		.errorWrap {
     padding: 10px;

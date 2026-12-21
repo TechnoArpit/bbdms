@@ -47,6 +47,7 @@ echo "<script>alert('Email id or Mobile no is invalid');</script>";
 	<link rel="stylesheet" href="css/fileinput.min.css">
 	<link rel="stylesheet" href="css/awesome-bootstrap-checkbox.css">
 	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/modern-admin.css">
 	<script type="text/javascript">
 function valid()
 {
