@@ -12,8 +12,15 @@ $gender=$_POST['gender'];
 $blodgroup=$_POST['bloodgroup'];
 $address=$_POST['address'];
 $message=$_POST['message'];
+$latitude = isset($_POST['latitude']) && is_numeric($_POST['latitude']) ? (float) $_POST['latitude'] : null;
+$longitude = isset($_POST['longitude']) && is_numeric($_POST['longitude']) ? (float) $_POST['longitude'] : null;
+$isLocationEnabled = isset($_POST['is_location_enabled']) && $_POST['is_location_enabled'] === '1' ? 1 : 0;
 $status=1;
     $password=md5($_POST['password']);
+if ($latitude === null || !is_finite($latitude) || $latitude < -90 || $latitude > 90
+    || $longitude === null || !is_finite($longitude) || $longitude < -180 || $longitude > 180) {
+echo "<script>alert('Please select a valid location on the map.');</script>";
+} else {
     $ret="select EmailId from tblblooddonars where EmailId=:email";
     $query= $dbh -> prepare($ret);
     $query-> bindParam(':email', $email, PDO::PARAM_STR);
@@ -21,19 +28,23 @@ $status=1;
     $results = $query -> fetchAll(PDO::FETCH_OBJ);
 if($query -> rowCount() == 0)
 {
-$sql="INSERT INTO  tblblooddonars(FullName,MobileNumber,EmailId,Age,Gender,BloodGroup,Address,Message,status,Password) VALUES(:fullname,:mobile,:email,:age,:gender,:blodgroup,:address,:message,:status,:password)";
+$sql="INSERT INTO tblblooddonars(FullName,MobileNumber,EmailId,Age,Gender,BloodGroup,Address,Message,status,Password,latitude,longitude,is_location_enabled,location_updated_at) VALUES(:fullname,:mobile,:email,:age,:gender,:blodgroup,:address,:message,:status,:password,:latitude,:longitude,:is_location_enabled,NOW())";
 $query = $dbh->prepare($sql);
-$query->bindParam(':fullname',$fullname,PDO::PARAM_STR);
-$query->bindParam(':mobile',$mobile,PDO::PARAM_STR);
-$query->bindParam(':email',$email,PDO::PARAM_STR);
-$query->bindParam(':age',$age,PDO::PARAM_STR);
-$query->bindParam(':gender',$gender,PDO::PARAM_STR);
-$query->bindParam(':blodgroup',$blodgroup,PDO::PARAM_STR);
-$query->bindParam(':address',$address,PDO::PARAM_STR);
-$query->bindParam(':message',$message,PDO::PARAM_STR);
-$query->bindParam(':status',$status,PDO::PARAM_STR);
-$query->bindParam(':password',$password,PDO::PARAM_STR);
-$query->execute();
+$query->execute(array(
+    ':fullname' => $fullname,
+    ':mobile' => $mobile,
+    ':email' => $email,
+    ':age' => $age,
+    ':gender' => $gender,
+    ':blodgroup' => $blodgroup,
+    ':address' => $address,
+    ':message' => $message,
+    ':status' => $status,
+    ':password' => $password,
+    ':latitude' => $latitude,
+    ':longitude' => $longitude,
+    ':is_location_enabled' => $isLocationEnabled
+));
 $lastInsertId = $dbh->lastInsertId();
 if($lastInsertId)
 {
@@ -50,6 +61,7 @@ echo "<script>alert('Something went wrong.Please try again');</script>";
 {
 
 echo "<script>alert('Email-id already exist. Please try again');</script>";
+}
 }
 }
 
@@ -80,6 +92,13 @@ echo "<script>alert('Email-id already exist. Please try again');</script>";
 	<!-- Style-CSS -->
 	<link rel="stylesheet" href="css/fontawesome-all.css">
 	<!-- Font-Awesome-Icons-CSS -->
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+	<style>
+		#registrationLocationMap {
+			height: 300px;
+			width: 100%;
+		}
+	</style>
 	<!-- //Custom-Files -->
 
 	<!-- Web-Fonts -->
@@ -166,6 +185,18 @@ foreach($results as $result)
                                     <label>Address</label>
                                     <input type="text" class="form-control" name="address" id="address" required="true" placeholder="Address">
                                 </div>
+								<div class="form-group">
+									<label for="registrationLocationMap">Pin your location</label>
+									<div id="registrationLocationMap" aria-label="Map to select your donor location"></div>
+									<input type="hidden" name="latitude" id="registrationLatitude" value="27.674">
+									<input type="hidden" name="longitude" id="registrationLongitude" value="85.357">
+									<button type="button" class="btn btn-secondary mt-2" id="useCurrentLocation">Use My Current Location</button>
+									<div id="locationSelectionStatus" class="mt-2" role="status" aria-live="polite">Click the map or drag the marker to set your location.</div>
+								</div>
+								<div class="form-group form-check">
+									<input type="checkbox" class="form-check-input" id="allowNearbyDonors" name="is_location_enabled" value="1" checked>
+									<label class="form-check-label" for="allowNearbyDonors">Allow recipients to find me as a nearby donor</label>
+								</div>
                                 <div class="form-group">
                                     <label>Message</label>
                                     <textarea class="form-control" name="message" required> </textarea>
@@ -235,6 +266,66 @@ foreach($results as $result)
 	<script src="js/bootstrap.js"></script>
 	<!-- Necessary-JavaScript-File-For-Bootstrap -->
 
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+	<script>
+		(function () {
+			var mapElement = document.getElementById("registrationLocationMap");
+			var latitudeInput = document.getElementById("registrationLatitude");
+			var longitudeInput = document.getElementById("registrationLongitude");
+			var locationButton = document.getElementById("useCurrentLocation");
+			var status = document.getElementById("locationSelectionStatus");
+			if (!mapElement || !latitudeInput || !longitudeInput || !locationButton || !status || !window.L) {
+				return;
+			}
+
+			var defaultLocation = L.latLng(27.674, 85.357);
+			var map = L.map(mapElement).setView(defaultLocation, 13);
+			L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+				maxZoom: 19,
+				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+			}).addTo(map);
+
+			var marker = L.marker(defaultLocation, { draggable: true }).addTo(map);
+
+			function saveLocation(location) {
+				latitudeInput.value = location.lat.toFixed(8);
+				longitudeInput.value = location.lng.toFixed(8);
+				marker.setLatLng(location);
+			}
+
+			map.on("click", function (event) {
+				saveLocation(event.latlng);
+			});
+			marker.on("dragend", function (event) {
+				saveLocation(event.target.getLatLng());
+			});
+
+			locationButton.addEventListener("click", function () {
+				if (!navigator.geolocation) {
+					status.textContent = "Your browser does not support location services.";
+					return;
+				}
+
+				locationButton.disabled = true;
+				status.textContent = "Getting your current location...";
+				navigator.geolocation.getCurrentPosition(function (position) {
+					var location = L.latLng(position.coords.latitude, position.coords.longitude);
+					saveLocation(location);
+					map.setView(location, 13);
+					locationButton.disabled = false;
+					status.textContent = "Your current location has been selected.";
+				}, function (error) {
+					locationButton.disabled = false;
+					status.textContent = error && error.message
+						? "Unable to get your location: " + error.message
+						: "Unable to get your location. Please select it on the map.";
+				}, {
+					enableHighAccuracy: true,
+					timeout: 10000
+				});
+			});
+		})();
+	</script>
 	<!-- //Js files -->
 
 </body>

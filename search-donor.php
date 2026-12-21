@@ -79,7 +79,7 @@ include('includes/config.php');
 				<div class="col-md-4 mb-3">
 					<label for="nearbyBloodGroup">Blood Group</label>
 					<select id="nearbyBloodGroup" class="form-control">
-						<option value="">Select blood group</option>
+						<option value="">All blood groups</option>
 						<option value="A+">A+</option>
 						<option value="A-">A-</option>
 						<option value="B+">B+</option>
@@ -98,7 +98,7 @@ include('includes/config.php');
 					<button type="button" id="useMyLocation" class="btn btn-primary">Find Nearby Donors</button>
 				</div>
 			</div>
-			<div id="nearbySearchStatus" class="mb-3" role="status" aria-live="polite">Choose a blood group, then use your location to search nearby.</div>
+			<div id="nearbySearchStatus" class="mb-3" role="status" aria-live="polite">Choose a blood group or search all blood groups nearby.</div>
 			<div class="row">
 				<div class="col-lg-8 mb-4">
 					<div id="nearbyDonorMap" aria-label="Map of nearby opted-in blood donors"></div>
@@ -367,10 +367,6 @@ echo htmlentities("No Record Found");
 					map.removeLayer(searchRadiusCircle);
 					searchRadiusCircle = null;
 				}
-				if (!bloodGroup) {
-					status.textContent = "Select a blood group to search for nearby donors.";
-					return;
-				}
 				if (!isFinite(radius) || radius < 1 || radius > 50) {
 					status.textContent = "Enter a search radius from 1 to 50 km.";
 					return;
@@ -424,15 +420,32 @@ echo htmlentities("No Record Found");
 						popup.appendChild(donorName);
 						popup.appendChild(document.createElement("br"));
 						popup.appendChild(document.createTextNode(donor.BloodGroup + " - " + distanceLabel));
+						var requestLink = document.createElement("a");
+						requestLink.className = "btn btn-danger btn-sm mt-2";
+						requestLink.href = "contact-blood.php?cid=" + encodeURIComponent(String(donor.id));
+						requestLink.textContent = "Request Blood";
+						popup.appendChild(document.createElement("br"));
+						popup.appendChild(requestLink);
 						marker.bindPopup(popup);
 
 						var listItem = document.createElement("li");
-						listItem.textContent = donor.FullName + " - " + donor.BloodGroup + " - " + distanceLabel;
+						var donorLink = document.createElement("button");
+						donorLink.type = "button";
+						donorLink.className = "btn btn-link p-0 text-left";
+						donorLink.textContent = donor.FullName + " - " + donor.BloodGroup + " - " + distanceLabel;
+						donorLink.addEventListener("click", function () {
+							marker.openPopup();
+						});
+						listItem.appendChild(donorLink);
 						donorList.appendChild(listItem);
 					});
 
+					map.fitBounds(searchRadiusCircle.getBounds(), {
+						padding: [20, 20]
+					});
+
 					if (donors.length === 0) {
-						status.textContent = "No opted-in donors found within " + radius + " km.";
+						status.textContent = "No nearby donors found within " + radius + " km.";
 						var emptyItem = document.createElement("li");
 						emptyItem.textContent = "No nearby donors found.";
 						donorList.appendChild(emptyItem);

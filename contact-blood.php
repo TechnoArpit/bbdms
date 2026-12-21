@@ -2,9 +2,24 @@
 session_start();
 error_reporting(0);
 include('includes/config.php');
+$cid = isset($_GET['cid']) && is_string($_GET['cid']) && ctype_digit($_GET['cid'])
+    ? (int) $_GET['cid']
+    : 0;
+$donor = null;
+if ($cid > 0) {
+    $donorQuery = $dbh->prepare('SELECT id, FullName FROM tblblooddonars WHERE id = :cid');
+    $donorQuery->bindValue(':cid', $cid, PDO::PARAM_INT);
+    $donorQuery->execute();
+    $donor = $donorQuery->fetch(PDO::FETCH_OBJ);
+    if (!$donor) {
+        $cid = 0;
+    }
+}
 if(isset($_POST['send']))
   {
-    $cid=$_GET['cid'];
+if ($cid === 0) {
+echo "<script>alert('The selected donor could not be found. Please choose another donor.');</script>";
+} else {
 $name=$_POST['fullname'];
 $email=$_POST['email'];
 $contactno=$_POST['contactno'];
@@ -12,7 +27,7 @@ $brf=$_POST['brf'];
 $message=$_POST['message'];
 $sql="INSERT INTO  tblbloodrequirer(BloodDonarID,name,EmailId,ContactNumber,BloodRequirefor,Message) VALUES(:cid,:name,:email,:contactno,:brf,:message)";
 $query = $dbh->prepare($sql);
-$query->bindParam(':cid',$cid,PDO::PARAM_STR);
+$query->bindValue(':cid',$cid,PDO::PARAM_INT);
 $query->bindParam(':name',$name,PDO::PARAM_STR);
 $query->bindParam(':email',$email,PDO::PARAM_STR);
 $query->bindParam(':contactno',$contactno,PDO::PARAM_STR);
@@ -30,6 +45,7 @@ else
 echo "<script>alert('Something went wrong. Please try again.');</script>";  
 }
 
+}
 }
 ?>
 
@@ -106,7 +122,9 @@ echo "<script>alert('Something went wrong. Please try again.');</script>";
                 </div>
                 <div class="col-lg-7 contact-right-w3l">
                     <h5 class="title-w3 text-center mb-5"><h5 class="title-w3 text-center mb-5">Fill following form for blood</h5></h5>
-                    <form action="#" method="post">
+                    <?php if ($cid > 0) { ?>
+                    <p class="text-center">Sending a request to <strong><?php echo htmlentities($donor->FullName, ENT_QUOTES, 'UTF-8'); ?></strong>.</p>
+                    <form action="contact-blood.php?cid=<?php echo $cid; ?>" method="post">
                         <div class="d-flex space-d-flex">
                             <div class="form-group grid-inputs">
                                 <label for="recipient-name" class="col-form-label">Your Name</label>
@@ -144,6 +162,9 @@ echo "<script>alert('Something went wrong. Please try again.');</script>";
                             <input type="submit" value="Send Message" name="send">
                         </div>
                     </form>
+                    <?php } else { ?>
+                    <p class="text-center">This donor could not be found. Please return to the donor search and select a valid donor.</p>
+                    <?php } ?>
                 </div>
             </div>
         </div>

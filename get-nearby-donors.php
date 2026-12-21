@@ -37,12 +37,12 @@ $longitude = isset($_GET['lng']) && is_string($_GET['lng'])
 $radius = isset($_GET['radiusKm'])
 	? parseBoundedNumber($_GET['radiusKm'], 0.000001, PHP_FLOAT_MAX)
 	: 10.0;
-$bloodGroup = isset($_GET['bloodgroup']) && is_string($_GET['bloodgroup'])
-	? trim($_GET['bloodgroup'])
-	: '';
+$bloodGroup = !isset($_GET['bloodgroup'])
+	? ''
+	: (is_string($_GET['bloodgroup']) ? trim($_GET['bloodgroup']) : null);
 
-if ($latitude === null || $longitude === null || $radius === null || $bloodGroup === '') {
-	respondWithJson(422, array('success' => false, 'error' => 'Valid lat, lng, bloodgroup, and radiusKm are required'));
+if ($latitude === null || $longitude === null || $radius === null || $bloodGroup === null) {
+	respondWithJson(422, array('success' => false, 'error' => 'Valid lat, lng, and radiusKm are required'));
 }
 
 require 'includes/config.php';
@@ -52,6 +52,8 @@ try {
 			d.id,
 			d.FullName,
 			d.BloodGroup,
+			d.Age,
+			d.Gender,
 			d.latitude,
 			d.longitude,
 			6371 * 2 * ASIN(SQRT(LEAST(1, GREATEST(0,
@@ -62,18 +64,21 @@ try {
 		FROM tblblooddonars AS d
 		CROSS JOIN (SELECT :latitude AS search_latitude, :longitude AS search_longitude) AS origin
 		WHERE d.is_location_enabled = 1
-			AND d.BloodGroup = :bloodgroup
+			' . ($bloodGroup !== '' ? 'AND d.BloodGroup = :bloodgroup' : '') . '
 			AND d.latitude IS NOT NULL
 			AND d.longitude IS NOT NULL
 		HAVING distance_km <= :radius
 		ORDER BY distance_km ASC';
 	$query = $dbh->prepare($sql);
-	$query->execute(array(
+	$parameters = array(
 		':latitude' => $latitude,
 		':longitude' => $longitude,
-		':bloodgroup' => $bloodGroup,
 		':radius' => $radius
-	));
+	);
+	if ($bloodGroup !== '') {
+		$parameters[':bloodgroup'] = $bloodGroup;
+	}
+	$query->execute($parameters);
 
 	$donors = array();
 	while ($donor = $query->fetch(PDO::FETCH_ASSOC)) {
@@ -81,6 +86,8 @@ try {
 			'id' => (int) $donor['id'],
 			'FullName' => $donor['FullName'],
 			'BloodGroup' => $donor['BloodGroup'],
+			'Age' => $donor['Age'],
+			'Gender' => $donor['Gender'],
 			'distance_km' => (float) $donor['distance_km'],
 			'latitude' => (float) $donor['latitude'],
 			'longitude' => (float) $donor['longitude']
