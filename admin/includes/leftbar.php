@@ -16,7 +16,7 @@
 				<li><a href="donor-list.php"><i class="fa fa-users"></i> Donor List</a></li>
 				<li><a href="donor-map.php"><i class="fa fa-map-marker"></i> Donor Map</a></li>
 
-				<li><a href="manage-conactusquery.php"><i class="fa fa-desktop"></i> Manage Conatctus Query</a></li>
+				<li><a href="manage-conactusquery.php"><i class="fa fa-desktop"></i> Manage Contact Us Query</a></li>
 			<li><a href="manage-pages.php"><i class="fa fa-files-o"></i> Manage Pages</a></li>
 			<li><a href="update-contactinfo.php"><i class="fa fa-files-o"></i> Update Contact Info</a></li>
 			<li><a href="blood-requests.php"><i class="fa fa-users"></i> Blood Requests</a></li>

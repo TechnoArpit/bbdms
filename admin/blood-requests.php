@@ -2,11 +2,26 @@
 session_start();
 error_reporting(0);
 include('includes/config.php');
+require_once('includes/blood-request-actions.php');
 if(strlen($_SESSION['alogin'])==0)
 	{	
 header('location:index.php');
 }
 else{
+	$actionMessage = '';
+	$actionMessageType = 'info';
+	if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_action'])) {
+		$requestId = isset($_POST['request_id']) && is_string($_POST['request_id']) && ctype_digit($_POST['request_id'])
+			? (int) $_POST['request_id']
+			: 0;
+		$requestStatus = isset($_POST['request_status']) && is_string($_POST['request_status'])
+			? $_POST['request_status']
+			: '';
+		$actionResult = bbdmsHandleAdminBloodRequestAction($dbh, $requestId, $_POST['request_action'], $requestStatus);
+		$actionMessage = $actionResult['message'];
+		$actionMessageType = $actionResult['type'];
+	}
+
 	$statusFilter = isset($_GET['status']) && is_string($_GET['status'])
 		&& in_array($_GET['status'], array('Pending', 'Accepted', 'Declined', 'Completed'), true)
 		? $_GET['status']
@@ -84,6 +99,21 @@ else{
 						<div class="panel panel-default">
 							<div class="panel-heading">Blood Info<?php if ($statusFilter !== '') { ?> - <?php echo htmlentities($statusFilter, ENT_QUOTES, 'UTF-8'); ?><?php } ?></div>
 							<div class="panel-body">
+								<?php if ($actionMessage !== '') { ?>
+									<div class="alert alert-<?php echo htmlentities($actionMessageType, ENT_QUOTES, 'UTF-8'); ?>" role="alert"><?php echo htmlentities($actionMessage, ENT_QUOTES, 'UTF-8'); ?></div>
+								<?php } ?>
+								<form method="get" class="form-inline" style="margin-bottom:15px;">
+									<div class="form-group">
+										<label for="statusFilter">Status</label>
+										<select class="form-control" id="statusFilter" name="status">
+											<option value=""<?php echo $statusFilter === '' ? ' selected' : ''; ?>>All</option>
+											<?php foreach (array('Pending', 'Accepted', 'Declined', 'Completed') as $statusOption) { ?>
+												<option value="<?php echo htmlentities($statusOption, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $statusFilter === $statusOption ? ' selected' : ''; ?>><?php echo htmlentities($statusOption, ENT_QUOTES, 'UTF-8'); ?></option>
+											<?php } ?>
+										</select>
+									</div>
+									<button type="submit" class="btn btn-primary">Filter</button>
+								</form>
 							
 								<table border="1" class="table table-responsive">
                                     <thead>
@@ -99,6 +129,8 @@ else{
                                             <th>Message of Requirer</th>
                                             <th>Apply Date</th>
                                             <th>Status</th>
+                                            <th>Responded At</th>
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                    
@@ -106,8 +138,8 @@ else{
                                        
                                         <?php
                                           
-$sql = 'SELECT r.BloodDonarID, r.name, r.EmailId, r.ContactNumber, r.BloodRequirefor,
-		r.Message, r.ApplyDate, r.Status, d.id AS donid, d.FullName, d.MobileNumber, d.BloodGroup
+$sql = 'SELECT r.ID, r.BloodDonarID, r.name, r.EmailId, r.ContactNumber, r.BloodRequirefor,
+		r.Message, r.ApplyDate, r.Status, r.RespondedAt, d.id AS donid, d.FullName, d.MobileNumber, d.BloodGroup
 	FROM tblbloodrequirer AS r
 	INNER JOIN tblblooddonars AS d ON d.id = r.BloodDonarID';
 if ($statusFilter !== '') {
@@ -153,10 +185,25 @@ foreach($results as $row)
 												?>
 												<span class="label label-<?php echo htmlentities($statusClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlentities($row->Status, ENT_QUOTES, 'UTF-8'); ?></span>
 											</td>
+											<td><?php echo $row->RespondedAt ? htmlentities($row->RespondedAt, ENT_QUOTES, 'UTF-8') : '&mdash;'; ?></td>
+											<td>
+												<form method="post" class="form-inline">
+													<input type="hidden" name="request_id" value="<?php echo (int) $row->ID; ?>">
+													<div class="form-group">
+														<select class="form-control" name="request_status" aria-label="Override request status">
+															<?php foreach (array('Pending', 'Accepted', 'Declined', 'Completed') as $statusOption) { ?>
+																<option value="<?php echo htmlentities($statusOption, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $row->Status === $statusOption ? ' selected' : ''; ?>><?php echo htmlentities($statusOption, ENT_QUOTES, 'UTF-8'); ?></option>
+															<?php } ?>
+														</select>
+													</div>
+													<button type="submit" name="request_action" value="update_status" class="btn btn-primary btn-sm">Update</button>
+													<button type="submit" name="request_action" value="delete" class="btn btn-danger btn-sm" onclick="return confirm('Delete this request?');">Delete</button>
+												</form>
+											</td>
                                         </tr>
                                     <?php $cnt=$cnt+1;}} else {?>
                                         <tr>
-                                            <th colspan="11" style="color:red;"> No Record found</th>
+                                            <th colspan="13" style="color:red;"> No Record found</th>
                                         </tr>
                                     <?php } ?>
                                     </tbody>

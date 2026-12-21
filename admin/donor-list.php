@@ -7,6 +7,27 @@ if(strlen($_SESSION['alogin'])==0)
 header('location:index.php');
 }
 else{
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_location'])) {
+	$locationDonorId = isset($_POST['donor_id']) && is_string($_POST['donor_id']) && ctype_digit($_POST['donor_id'])
+		? (int) $_POST['donor_id']
+		: 0;
+	if ($locationDonorId <= 0) {
+		$error = 'Invalid donor selected for location update.';
+	} else {
+		$locationToggleQuery = $dbh->prepare('UPDATE tblblooddonars
+			SET is_location_enabled = IF(is_location_enabled = 1, 0, 1),
+				location_updated_at = NOW()
+			WHERE id = :id AND latitude IS NOT NULL AND longitude IS NOT NULL');
+		$locationToggleQuery->bindValue(':id', $locationDonorId, PDO::PARAM_INT);
+		$locationToggleQuery->execute();
+		if ($locationToggleQuery->rowCount() > 0) {
+			$msg = 'Donor location visibility updated successfully.';
+		} else {
+			$error = 'Location cannot be toggled until the donor has saved coordinates.';
+		}
+	}
+}
+
 if(isset($_REQUEST['hidden']))
 	{
 $eid=intval($_GET['hidden']);
@@ -131,6 +152,7 @@ $msg="Record deleted Successfully ";
 											<th>Gender</th>
 											<th>Blood Group</th>
 											<th>address</th>
+											<th>Location</th>
 											<th>Message </th>
 											<th>action </th>
 										</tr>
@@ -145,6 +167,7 @@ $msg="Record deleted Successfully ";
 											<th>Gender</th>
 											<th>Blood Group</th>
 											<th>address</th>
+											<th>Location</th>
 											<th>Message </th>
 											<th>action </th>
 										</tr>
@@ -160,6 +183,20 @@ if($query->rowCount() > 0)
 {
 foreach($results as $result)
 {				?>	
+										<?php
+										$hasLocationCoordinates = $result->latitude !== null && $result->longitude !== null;
+										$locationIsEnabled = (int) $result->is_location_enabled === 1;
+										if (!$hasLocationCoordinates) {
+											$locationLabel = 'Not Set';
+											$locationBadge = 'warning';
+										} elseif ($locationIsEnabled) {
+											$locationLabel = 'Active';
+											$locationBadge = 'success';
+										} else {
+											$locationLabel = 'Hidden';
+											$locationBadge = 'default';
+										}
+										?>
 										<tr>
 											<td><?php echo htmlentities($cnt);?></td>
 											<td><?php echo htmlentities($result->FullName);?></td>
@@ -169,6 +206,22 @@ foreach($results as $result)
 											<td><?php echo htmlentities($result->Age);?></td>
 											<td><?php echo htmlentities($result->BloodGroup);?></td>
 											<td><?php echo htmlentities($result->Address);?></td>
+											<td>
+												<span class="label label-<?php echo htmlentities($locationBadge, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlentities($locationLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+												<?php if (!empty($result->location_updated_at)) { ?>
+													<br><small>Updated: <?php echo htmlentities($result->location_updated_at, ENT_QUOTES, 'UTF-8'); ?></small>
+												<?php } ?>
+												<form method="post" class="mt-1">
+													<input type="hidden" name="donor_id" value="<?php echo (int) $result->id; ?>">
+													<?php if ($hasLocationCoordinates) { ?>
+														<button type="submit" name="toggle_location" value="1" class="btn btn-xs btn-default">
+															<?php echo $locationIsEnabled ? 'Disable Location' : 'Enable Location'; ?>
+														</button>
+													<?php } else { ?>
+														<button type="button" class="btn btn-xs btn-default" disabled title="Coordinates must be saved before location sharing can be toggled">Coordinates required</button>
+													<?php } ?>
+												</form>
+											</td>
 											<td><?php echo htmlentities($result->Message);?></td>
 										
 										
