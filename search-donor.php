@@ -35,6 +35,25 @@ include('includes/config.php');
 			height: 450px;
 			width: 100%;
 		}
+		.leaflet-tooltip.donor-map-tooltip {
+			background: #fff;
+			border: 1px solid #d5dbe3;
+			border-radius: 6px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+			color: #212529;
+			padding: 8px 10px;
+		}
+		.leaflet-tooltip.donor-map-tooltip:before {
+			display: none;
+		}
+		.donor-tooltip-name,
+		.donor-tooltip-details {
+			display: block;
+		}
+		.donor-tooltip-details {
+			color: #495057;
+			white-space: nowrap;
+		}
 	</style>
 
 	<!-- Web-Fonts -->
@@ -331,6 +350,13 @@ echo htmlentities("No Record Found");
 			}).addTo(map);
 
 			var donorMarkers = L.layerGroup().addTo(map);
+			var donorIcon = L.icon({
+				iconUrl: "images/blood%20pin%20logo.png",
+				iconSize: [38, 38],
+				iconAnchor: [19, 38],
+				popupAnchor: [0, -36],
+				tooltipAnchor: [0, -36]
+			});
 			var searcherMarker = null;
 			var searchRadiusCircle = null;
 			var searchLocation = null;
@@ -413,7 +439,21 @@ echo htmlentities("No Record Found");
 						var donorPosition = [Number(donor.latitude), Number(donor.longitude)];
 						var distance = Number(donor.distance_km);
 						var distanceLabel = distance.toFixed(1) + " km away";
-						var marker = L.marker(donorPosition).addTo(donorMarkers);
+						var marker = L.marker(donorPosition, { icon: donorIcon }).addTo(donorMarkers);
+						var tooltip = document.createElement("div");
+						var tooltipName = document.createElement("strong");
+						tooltipName.className = "donor-tooltip-name";
+						tooltipName.textContent = donor.FullName;
+						tooltip.appendChild(tooltipName);
+						var tooltipDetails = document.createElement("span");
+						tooltipDetails.className = "donor-tooltip-details";
+						tooltipDetails.textContent = donor.BloodGroup + " - " + distanceLabel;
+						tooltip.appendChild(tooltipDetails);
+						marker.bindTooltip(tooltip, {
+							direction: "top",
+							sticky: false,
+							className: "donor-map-tooltip"
+						});
 						var popup = document.createElement("div");
 						var donorName = document.createElement("strong");
 						donorName.textContent = donor.FullName;
