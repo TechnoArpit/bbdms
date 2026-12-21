@@ -28,7 +28,14 @@ include('includes/config.php');
 	<!-- Style-CSS -->
 	<link rel="stylesheet" href="css/fontawesome-all.css">
 	<!-- Font-Awesome-Icons-CSS -->
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 	<!-- //Custom-Files -->
+	<style>
+		#nearbyDonorMap {
+			height: 420px;
+			width: 100%;
+		}
+	</style>
 
 	<!-- Web-Fonts -->
 	<link href="//fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
@@ -61,6 +68,48 @@ include('includes/config.php');
 		</div>
 	</div>
 	<!-- //page details -->
+
+	<section class="py-5" id="nearby-donors">
+		<div class="container">
+			<div class="w3ls-titles text-center mb-5">
+				<h3 class="title">Find Nearby Donors</h3>
+				<span><i class="fas fa-map-marker-alt"></i></span>
+			</div>
+			<div class="row mb-4">
+				<div class="col-md-4 mb-3">
+					<label for="nearbyBloodGroup">Blood Group</label>
+					<select id="nearbyBloodGroup" class="form-control">
+						<option value="">Select blood group</option>
+						<?php
+						$nearbyBloodGroupQuery = $dbh->prepare('SELECT BloodGroup FROM tblbloodgroup');
+						$nearbyBloodGroupQuery->execute();
+						$nearbyBloodGroups = $nearbyBloodGroupQuery->fetchAll(PDO::FETCH_OBJ);
+						foreach ($nearbyBloodGroups as $nearbyBloodGroup) {
+						?>
+							<option value="<?php echo htmlentities($nearbyBloodGroup->BloodGroup, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlentities($nearbyBloodGroup->BloodGroup, ENT_QUOTES, 'UTF-8'); ?></option>
+						<?php } ?>
+					</select>
+				</div>
+				<div class="col-md-3 mb-3">
+					<label for="nearbyRadius">Radius (km)</label>
+					<input type="number" id="nearbyRadius" class="form-control" min="1" max="50" step="1" value="10">
+				</div>
+				<div class="col-md-5 mb-3 d-flex align-items-end">
+					<button type="button" id="useMyLocation" class="btn btn-primary">Use My Location</button>
+				</div>
+			</div>
+			<div id="nearbySearchStatus" class="mb-3" role="status" aria-live="polite">Choose a blood group, then use your location to search nearby.</div>
+			<div class="row">
+				<div class="col-lg-8 mb-4">
+					<div id="nearbyDonorMap" aria-label="Map of nearby opted-in blood donors"></div>
+				</div>
+				<div class="col-lg-4">
+					<h4>Nearest donors</h4>
+					<ol id="nearbyDonorList"></ol>
+				</div>
+			</div>
+		</div>
+	</section>
 
 	<!-- contact -->
 	<div class="agileits-contact py-5">
@@ -249,6 +298,186 @@ echo htmlentities("No Record Found");
 
 	<script src="js/bootstrap.js"></script>
 	<!-- Necessary-JavaScript-File-For-Bootstrap -->
+
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+	<script>
+		(function () {
+			var mapElement = document.getElementById("nearbyDonorMap");
+			var locationButton = document.getElementById("useMyLocation");
+			var bloodGroupInput = document.getElementById("nearbyBloodGroup");
+			var radiusInput = document.getElementById("nearbyRadius");
+			var status = document.getElementById("nearbySearchStatus");
+			var donorList = document.getElementById("nearbyDonorList");
+
+			if (!mapElement || !locationButton || !bloodGroupInput || !radiusInput || !status || !donorList) {
+				return;
+			}
+
+			if (!window.L) {
+				status.textContent = "The map library could not be loaded. Please try again later.";
+				locationButton.disabled = true;
+				return;
+			}
+			if (!window.fetch) {
+				status.textContent = "Your browser does not support nearby donor search.";
+				locationButton.disabled = true;
+				return;
+			}
+
+			var map = L.map(mapElement).setView([20, 0], 2);
+			L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+				maxZoom: 19,
+				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+			}).addTo(map);
+
+			var donorMarkers = L.layerGroup().addTo(map);
+			var searcherMarker = null;
+			var searchLocation = null;
+			var searchRequestId = 0;
+
+			function clearDonorList() {
+				while (donorList.firstChild) {
+					donorList.removeChild(donorList.firstChild);
+				}
+			}
+
+			function setError(error) {
+				if (error && error.code === 1) {
+					status.textContent = "Location permission was denied. Allow location access in your browser settings, then try again.";
+				} else if (error && error.code === 3) {
+					status.textContent = "Your location request timed out. Please try again.";
+				} else if (error && error.code === 2) {
+					status.textContent = "Your location is currently unavailable. Please try again.";
+				} else {
+					status.textContent = error && error.message
+						? error.message
+						: "Unable to find nearby donors. Please try again.";
+				}
+			}
+
+			function searchNearby(center) {
+				var requestId = ++searchRequestId;
+				var bloodGroup = bloodGroupInput.value;
+				var radius = Number(radiusInput.value);
+				donorMarkers.clearLayers();
+				clearDonorList();
+				if (!bloodGroup) {
+					status.textContent = "Select a blood group to search for nearby donors.";
+					return;
+				}
+				if (!isFinite(radius) || radius < 1 || radius > 50) {
+					status.textContent = "Enter a search radius from 1 to 50 km.";
+					return;
+				}
+
+				var parameters = new URLSearchParams({
+					lat: center.lat,
+					lng: center.lng,
+					bloodgroup: bloodGroup,
+					radiusKm: radius
+				});
+				var searchCenter = [center.lat, center.lng];
+				status.textContent = "Searching nearby donors...";
+
+				fetch("get-nearby-donors.php?" + parameters.toString(), {
+					headers: {
+						"Accept": "application/json"
+					}
+				}).then(function (response) {
+					return response.json().then(function (result) {
+						if (!response.ok || !result.success) {
+							throw new Error(result.error || "Unable to find nearby donors.");
+						}
+						return result;
+					});
+				}).then(function (result) {
+					if (requestId !== searchRequestId) {
+						return;
+					}
+
+					var donors = result.donors || [];
+					donors.sort(function (first, second) {
+						return Number(first.distance_km) - Number(second.distance_km);
+					});
+
+					donors.forEach(function (donor) {
+						var donorPosition = [Number(donor.latitude), Number(donor.longitude)];
+						var distance = Number(donor.distance_km);
+						var distanceLabel = distance.toFixed(1) + " km away";
+						var marker = L.marker(donorPosition).addTo(donorMarkers);
+						var popup = document.createElement("div");
+						var donorName = document.createElement("strong");
+						donorName.textContent = donor.FullName;
+						popup.appendChild(donorName);
+						popup.appendChild(document.createElement("br"));
+						popup.appendChild(document.createTextNode(donor.BloodGroup + " - " + distanceLabel));
+						marker.bindPopup(popup);
+
+						var listItem = document.createElement("li");
+						listItem.textContent = donor.FullName + " - " + donor.BloodGroup + " - " + distanceLabel;
+						donorList.appendChild(listItem);
+					});
+
+					if (donors.length === 0) {
+						status.textContent = "No opted-in donors found within " + radius + " km.";
+						var emptyItem = document.createElement("li");
+						emptyItem.textContent = "No nearby donors found.";
+						donorList.appendChild(emptyItem);
+						return;
+					}
+
+					status.textContent = donors.length + " nearby donor(s) found.";
+					var bounds = L.latLngBounds([searchCenter]);
+					donors.forEach(function (donor) {
+						bounds.extend([Number(donor.latitude), Number(donor.longitude)]);
+					});
+					map.fitBounds(bounds.pad(0.15));
+				}).catch(function (error) {
+					if (requestId === searchRequestId) {
+						setError(error);
+					}
+				});
+			}
+
+			locationButton.addEventListener("click", function () {
+				if (!navigator.geolocation) {
+					status.textContent = "Your browser does not support location services.";
+					return;
+				}
+
+				locationButton.disabled = true;
+				status.textContent = "Getting your location...";
+				navigator.geolocation.getCurrentPosition(function (position) {
+					locationButton.disabled = false;
+					searchLocation = L.latLng(position.coords.latitude, position.coords.longitude);
+					map.setView(searchLocation, 13);
+
+					if (searcherMarker) {
+						map.removeLayer(searcherMarker);
+					}
+					searcherMarker = L.marker(searchLocation).addTo(map).bindPopup("Your location");
+					searchNearby(searchLocation);
+				}, function (error) {
+					locationButton.disabled = false;
+					setError(error);
+				}, {
+					enableHighAccuracy: true,
+					timeout: 10000
+				});
+			});
+
+			bloodGroupInput.addEventListener("change", function () {
+				if (searchLocation) {
+					searchNearby(searchLocation);
+				}
+			});
+			radiusInput.addEventListener("change", function () {
+				if (searchLocation) {
+					searchNearby(searchLocation);
+				}
+			});
+		})();
+	</script>
 
 	<!-- //Js files -->
 

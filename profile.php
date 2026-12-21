@@ -168,6 +168,22 @@ foreach($results as $result)
 							<label for="datepicker" class="col-form-label">Message</label>
 							<textarea class="form-control" name="message" required><?php  echo $row->Message;?></textarea>
 						</div>
+
+						<div class="form-group">
+							<label class="col-form-label" for="shareLocationToggle">
+								<input type="checkbox" id="shareLocationToggle" <?php echo !empty($row->is_location_enabled) ? 'checked' : ''; ?>>
+								Share My Location
+							</label>
+							<p>When enabled, your browser location is shared with donor search.</p>
+							<button type="button" id="updateLocationButton" class="btn_apt" <?php echo empty($row->is_location_enabled) ? 'disabled' : ''; ?>>Update My Location</button>
+							<div id="locationStatus" role="status" aria-live="polite">
+								<?php if (!empty($row->is_location_enabled)) { ?>
+									Location sharing is on.<?php if (!empty($row->location_updated_at)) { ?> Last updated: <?php echo htmlentities($row->location_updated_at); ?><?php } ?>
+								<?php } else { ?>
+									Location sharing is off.
+								<?php } ?>
+							</div>
+						</div>
 						
 						<?php $cnt=$cnt+1;}} ?>
 						<input type="submit" value="Update" name="update" class="btn_apt">
@@ -210,6 +226,138 @@ foreach($results as $result)
 
 	<script src="js/bootstrap.js"></script>
 	<!-- Necessary-JavaScript-File-For-Bootstrap -->
+
+	<script>
+		(function () {
+			var locationToggle = document.getElementById("shareLocationToggle");
+			var updateButton = document.getElementById("updateLocationButton");
+			var status = document.getElementById("locationStatus");
+
+			if (!locationToggle || !updateButton || !status) {
+				return;
+			}
+
+			function setBusy(isBusy) {
+				locationToggle.disabled = isBusy;
+				updateButton.disabled = isBusy || !locationToggle.checked;
+			}
+
+			function showError(error, revertToggle) {
+				if (revertToggle) {
+					locationToggle.checked = false;
+				}
+
+				setBusy(false);
+				if (error && error.code === 1) {
+					status.textContent = "Location permission was denied. Allow location access in your browser settings, then try again.";
+				} else if (error && error.code === 3) {
+					status.textContent = "Location request timed out. Please try again.";
+				} else if (error && error.code === 2) {
+					status.textContent = "Your location is currently unavailable. Please try again.";
+				} else {
+					status.textContent = error && error.message
+						? error.message
+						: "Unable to update your location. Please try again.";
+				}
+			}
+
+			function saveLocation(position, revertToggle) {
+				var coordinates = position.coords;
+				fetch("update-location.php", {
+					method: "POST",
+					credentials: "same-origin",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify({
+						latitude: coordinates.latitude,
+						longitude: coordinates.longitude,
+						is_location_enabled: true
+					})
+				}).then(function (response) {
+					return response.json().then(function (result) {
+						if (!response.ok || !result.success) {
+							throw new Error(result.error || "Unable to update your location.");
+						}
+						return result;
+					});
+				}).then(function () {
+					setBusy(false);
+					status.textContent = "Location sharing is on. Last updated: " + new Date().toLocaleString();
+				}).catch(function (error) {
+					showError(error, revertToggle);
+				});
+			}
+
+			function requestLocation(revertToggle) {
+				if (!navigator.geolocation || !window.fetch) {
+					showError(new Error("Your browser does not support location sharing."), revertToggle);
+					return;
+				}
+
+				status.textContent = "Getting your location...";
+				setBusy(true);
+				navigator.geolocation.getCurrentPosition(function (position) {
+					status.textContent = "Saving your location...";
+					saveLocation(position, revertToggle);
+				}, function (error) {
+					showError(error, revertToggle);
+				}, {
+					enableHighAccuracy: true,
+					timeout: 10000
+				});
+			}
+
+			function disableLocation() {
+				status.textContent = "Turning off location sharing...";
+				setBusy(true);
+				fetch("update-location.php", {
+					method: "POST",
+					credentials: "same-origin",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify({
+						latitude: null,
+						longitude: null,
+						is_location_enabled: false
+					})
+				}).then(function (response) {
+					return response.json().then(function (result) {
+						if (!response.ok || !result.success) {
+							throw new Error(result.error || "Unable to turn off location sharing.");
+						}
+						return result;
+					});
+				}).then(function () {
+					setBusy(false);
+					status.textContent = "Location sharing is off. Your saved coordinates were cleared.";
+				}).catch(function (error) {
+					locationToggle.checked = true;
+					setBusy(false);
+					status.textContent = error && error.message
+						? error.message
+						: "Unable to turn off location sharing. Please try again.";
+				});
+			}
+
+			locationToggle.addEventListener("change", function () {
+				if (locationToggle.checked) {
+					requestLocation(true);
+				} else {
+					disableLocation();
+				}
+			});
+
+			updateButton.addEventListener("click", function () {
+				requestLocation(false);
+			});
+
+			if (!navigator.geolocation || !window.fetch) {
+				status.textContent = "Your browser does not support location sharing.";
+			}
+		})();
+	</script>
 
 	<!-- //Js files -->
 
