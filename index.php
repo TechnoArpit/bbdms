@@ -27,13 +27,13 @@ include('includes/config.php');
 	<!-- Style-CSS -->
 	<link rel="stylesheet" href="css/fontawesome-all.css">
 	<!-- Font-Awesome-Icons-CSS -->
+	<link rel="stylesheet" href="css/modern-frontend.css?v=20261222-1945">
 	<!-- //Custom-Files -->
 
 	<!-- Web-Fonts -->
-	<link href="//fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-	    rel="stylesheet">
-	<link href="//fonts.googleapis.com/css?family=Roboto+Condensed:300,300i,400,400i,700,700i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-	    rel="stylesheet">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 	<!-- //Web-Fonts -->
 
 </head>
@@ -52,7 +52,10 @@ include('includes/config.php');
 								<h3>Blood bank services that you
 									<span>can trust</span>
 								</h3>
-								
+								<div class="hero-actions">
+									<a class="btn btn-primary" href="search-donor.php">Find Nearby Donors</a>
+									<a class="btn btn-outline-light" href="sign-up.php">Become a Donor</a>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -88,9 +91,8 @@ include('includes/config.php');
 	<div class="banner-bottom py-5">
 		<div class="d-flex container py-xl-3 py-lg-3">
 			<div class="banner-left-bottom-w3ls offset-lg-2 offset-md-1">
-				<h3 class="text-white my-3">High professional doctors</h3>
-				<p>all specialists have extensive practical experience and regularly training courses in educational centers of the
-					world</p>
+				<h3 class="text-white my-3">Trusted donor connections</h3>
+				<p>Connect with registered donors in your community when someone needs life-saving support.</p>
 			</div>
 			<div class="button">
 				<a href="about.php" class="w3ls-button-agile">Read More
@@ -104,7 +106,7 @@ include('includes/config.php');
 	<div class="blog-w3ls py-5" id="blog">
 		<div class="container py-xl-5 py-lg-3">
 			<div class="w3ls-titles text-center mb-5">
-				<h3 class="title text-white">Some of the Donar</h3>
+				<h3 class="title text-white">Featured Donors</h3>
 				<span>
 					<i class="fas fa-user-md text-white"></i>
 				</span>
@@ -132,9 +134,9 @@ foreach($results as $result)
 					</div>
 					<div class="price-bottom p-4">
 						<h4 class="text-dark mb-3">Gender: <?php echo htmlentities($result->Gender);?></h4>
-						<p class="card-text"><b>Blood Group :</b> <?php echo htmlentities($result->BloodGroup);?></p>
+						<p class="card-text"><b>Blood Group :</b> <span class="blood-group-badge"><?php echo htmlentities($result->BloodGroup);?></span></p>
 						
-						<a class="btn btn-primary" style="color:#fff" href="contact-blood.php?cid=<?php echo $result->id;?>">Request</a>
+						<a class="btn btn-primary" style="color:#fff" href="contact-blood.php?cid=<?php echo $result->id;?>">Request Blood</a>
 					</div>
 				</div><?php }} ?>
 			

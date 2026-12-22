@@ -9,9 +9,7 @@
                 <i class="fas fa-syringe ml-2"></i>
               </a>
             </h2>
-            <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem
-              aperiam,
-              eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+            <p>Connecting blood donors with the people who need them.</p>
           </div>
           <div class="col-md-4 w3l-footer my-md-0 my-4">
             <h3 class="mb-sm-3 mb-2 text-white">Address</h3>

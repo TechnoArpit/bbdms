@@ -84,13 +84,13 @@ echo "<script>alert('Something went wrong. Please try again.');</script>";
     <!-- Style-CSS -->
     <link rel="stylesheet" href="css/fontawesome-all.css">
     <!-- Font-Awesome-Icons-CSS -->
+    <link rel="stylesheet" href="css/modern-frontend.css?v=20261222-1945">
     <!-- //Custom-Files -->
 
     <!-- Web-Fonts -->
-    <link href="//fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-        rel="stylesheet">
-    <link href="//fonts.googleapis.com/css?family=Roboto+Condensed:300,300i,400,400i,700,700i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-        rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
     <!-- //Web-Fonts -->
 
 </head>
@@ -127,11 +127,11 @@ echo "<script>alert('Something went wrong. Please try again.');</script>";
                     <i class="fas fa-user-md"></i>
                 </span>
             </div>
-            <div class="d-flex">
+            <div class="d-flex contact-layout">
                 <div class="col-lg-5 w3_agileits-contact-left">
                 </div>
                 <div class="col-lg-7 contact-right-w3l">
-                    <h5 class="title-w3 text-center mb-5"><h5 class="title-w3 text-center mb-5">Fill following form for blood</h5></h5>
+                    <h5 class="title-w3 text-center mb-5">Fill following form for blood</h5>
                     <?php if ($cid > 0) { ?>
                     <p class="text-center">Sending a request to <strong><?php echo htmlentities($donor->FullName, ENT_QUOTES, 'UTF-8'); ?></strong>.</p>
                     <form action="contact-blood.php?cid=<?php echo $cid; ?>" method="post">

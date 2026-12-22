@@ -1,6 +1,7 @@
 <?php error_reporting(0);
 session_start();
 $pendingRequestCount = 0;
+$currentPage = basename($_SERVER['PHP_SELF']);
 if (isset($_SESSION['bbdmsdid']) && is_numeric($_SESSION['bbdmsdid']) && (int) $_SESSION['bbdmsdid'] > 0) {
     $pendingRequestQuery = $dbh->prepare("SELECT COUNT(*) FROM tblbloodrequirer WHERE BloodDonarID = :uid AND Status = 'Pending' AND IsRead = 0");
     $pendingRequestQuery->bindValue(':uid', (int) $_SESSION['bbdmsdid'], PDO::PARAM_INT);
@@ -96,38 +97,38 @@ foreach($results as $result)
                     </button>
                     <div class="collapse navbar-collapse text-center" id="navbarSupportedContent">
                         <ul class="navbar-nav ml-lg-auto">
-                            <li class="nav-item active mt-lg-0 mt-3">
+                            <li class="nav-item<?php echo $currentPage === 'index.php' ? ' active' : ''; ?> mt-lg-0 mt-3">
                                 <a class="nav-link" href="index.php">Home
                                     <span class="sr-only">(current)</span>
                                 </a>
                             </li>
-                            <li class="nav-item mx-lg-4 my-lg-0 my-3">
+                            <li class="nav-item<?php echo $currentPage === 'about.php' ? ' active' : ''; ?> mx-lg-4 my-lg-0 my-3">
                                 <a class="nav-link" href="about.php">About Us</a>
                             </li>
-                            <li class="nav-item mx-lg-4 my-lg-0 my-3">
+                            <li class="nav-item<?php echo $currentPage === 'contact.php' ? ' active' : ''; ?> mx-lg-4 my-lg-0 my-3">
                                 <a class="nav-link" href="contact.php">Contact Us</a>
                             </li>
-                            <li class="nav-item mx-lg-4 my-lg-0 my-3">
+                            <li class="nav-item<?php echo $currentPage === 'donor-list.php' ? ' active' : ''; ?> mx-lg-4 my-lg-0 my-3">
                                 <a class="nav-link" href="donor-list.php">Donor List</a>
                             </li>
-                            <li class="nav-item mx-lg-4 my-lg-0 my-3">
+                            <li class="nav-item<?php echo $currentPage === 'search-donor.php' ? ' active' : ''; ?> mx-lg-4 my-lg-0 my-3">
                                 <a class="nav-link" href="search-donor.php">Search Donor</a>
                             </li>
                             <?php if (strlen($_SESSION['bbdmsdid']!=0)) {?>
-                            <li class="nav-item dropdown">
+                            <li class="nav-item dropdown<?php echo in_array($currentPage, array('profile.php', 'change-password.php', 'request-received.php', 'my-requests.php'), true) ? ' active' : ''; ?>">
                                 <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown"
                                     aria-haspopup="true" aria-expanded="false">
                                     My Account<?php if ($pendingRequestCount > 0) { ?> <span class="badge badge-danger ml-1"><?php echo $pendingRequestCount; ?></span><?php } ?>
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
 
-                                    <a class="dropdown-item" href="profile.php">Profile</a>
+                                    <a class="dropdown-item<?php echo $currentPage === 'profile.php' ? ' active' : ''; ?>" href="profile.php">Profile</a>
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="change-password.php">Change Password</a>
+                                    <a class="dropdown-item<?php echo $currentPage === 'change-password.php' ? ' active' : ''; ?>" href="change-password.php">Change Password</a>
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="request-received.php">Request Received<?php if ($pendingRequestCount > 0) { ?> <span class="badge badge-danger ml-1"><?php echo $pendingRequestCount; ?></span><?php } ?></a>
+                                    <a class="dropdown-item<?php echo $currentPage === 'request-received.php' ? ' active' : ''; ?>" href="request-received.php">Request Received<?php if ($pendingRequestCount > 0) { ?> <span class="badge badge-danger ml-1"><?php echo $pendingRequestCount; ?></span><?php } ?></a>
                                     <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="my-requests.php">My Requests</a>
+                                    <a class="dropdown-item<?php echo $currentPage === 'my-requests.php' ? ' active' : ''; ?>" href="my-requests.php">My Requests</a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="logout.php">Logout</a>
                                 </div>
@@ -137,11 +138,14 @@ foreach($results as $result)
                             <li class="nav-item mx-lg-4 my-lg-0 my-3">
                                 <a class="nav-link" href="admin/index.php">Admin</a>
                             </li>
+                            <?php } ?>
                         </ul>
+                        <?php if (strlen($_SESSION['bbdmsdid']==0)) {?>
                         <!-- login -->
-                        <a href="login.php" class="login-button ml-lg-5 mt-lg-0 mt-4 mb-lg-0 mb-3" >
-                            <i class="fas fa-sign-in-alt mr-2"></i>Login</a><?php } ?>
+                        <a href="login.php" class="login-button ml-lg-5 mt-lg-0 mt-4 mb-lg-0 mb-3<?php echo $currentPage === 'login.php' ? ' active' : ''; ?>">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Login</a>
                         <!-- //login -->
+                        <?php } ?>
                     </div>
                 </div>
             </nav>

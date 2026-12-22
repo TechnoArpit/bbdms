@@ -54,13 +54,13 @@ echo "<script>alert('Something went wrong. Please try again.');</script>";
 	<!-- Style-CSS -->
 	<link rel="stylesheet" href="css/fontawesome-all.css">
 	<!-- Font-Awesome-Icons-CSS -->
+	<link rel="stylesheet" href="css/modern-frontend.css?v=20261222-1945">
 	<!-- //Custom-Files -->
 
 	<!-- Web-Fonts -->
-	<link href="//fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-	    rel="stylesheet">
-	<link href="//fonts.googleapis.com/css?family=Roboto+Condensed:300,300i,400,400i,700,700i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-	    rel="stylesheet">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 	<!-- //Web-Fonts -->
 
 </head>
@@ -96,9 +96,9 @@ echo "<script>alert('Something went wrong. Please try again.');</script>";
 				<span>
 					<i class="fas fa-user-md"></i>
 				</span>
-				<p class="mt-2">Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+				<p class="mt-2">Questions about donating or requesting blood? Send us a message.</p>
 			</div>
-			<div class="d-flex">
+			<div class="d-flex contact-layout">
 				<div class="col-lg-5 w3_agileits-contact-left">
 				</div>
 				<div class="col-lg-7 contact-right-w3l">

@@ -24,22 +24,22 @@ include('includes/config.php');
 	<!-- Custom-Files -->
 	<link rel="stylesheet" href="css/bootstrap.css">
 	<!-- Bootstrap-Core-CSS -->
-	<link rel="stylesheet" href="css/style.css" type="text/css" media="all" />
+	<link rel="stylesheet" href="css/style.css?v=20261222-1945" type="text/css" media="all" />
 	<!-- Style-CSS -->
 	<link rel="stylesheet" href="css/fontawesome-all.css">
 	<!-- Font-Awesome-Icons-CSS -->
+	<link rel="stylesheet" href="css/modern-frontend.css?v=20261222-1945">
 	<!-- //Custom-Files -->
 
 	<!-- Web-Fonts -->
-	<link href="//fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-	    rel="stylesheet">
-	<link href="//fonts.googleapis.com/css?family=Roboto+Condensed:300,300i,400,400i,700,700i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-	    rel="stylesheet">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 	<!-- //Web-Fonts -->
 
 </head>
 
-<body>
+<body class="donor-list-page">
 	<?php include('includes/header.php');?>
 
 	<!-- banner 2 -->
@@ -56,7 +56,7 @@ include('includes/config.php');
 				<li class="breadcrumb-item">
 					<a href="index.php">Home</a>
 				</li>
-				<li class="breadcrumb-item active" aria-current="page">Blood Donar List</li>
+				<li class="breadcrumb-item active" aria-current="page">Blood Donor List</li>
 			</ol>
 		</div>
 	</div>
@@ -65,17 +65,14 @@ include('includes/config.php');
 	<!-- contact -->
 	<div class="agileits-contact py-5">
 		<div class="py-xl-5 py-lg-3">
-			
-			<div class="w3ls-titles text-center mb-5">
-				<h3 class="title">Blood Donor List</h3>
-				<span>
-					<i class="fas fa-user-md"></i>
-				</span>
-				<p class="mt-2">Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-			</div>
-			<div class="d-flex">
-				
-				<div class="row package-grids mt-5" style="padding-left: 50px;">
+			<div class="container donor-list-container">
+				<div class="w3ls-titles text-center mb-5">
+					<h3 class="title">Blood Donor List</h3>
+					<span>
+						<i class="fas fa-user-md"></i>
+					</span>
+					<p class="mt-2">Browse registered donors and send a blood request directly.</p>
+				</div>
 				<?php
 				
 $status=1;
@@ -86,67 +83,82 @@ $query = $dbh -> prepare($sql);
 $query->bindParam(':status',$status,PDO::PARAM_STR);
 $query->execute();
 $results=$query->fetchAll(PDO::FETCH_OBJ);
-if($query->rowCount() > 0)
-{
-foreach($results as $result)
-{ ?>
-				<div class="col-md-4 pricing">
-					
-					<div class="price-top">
-					
-							<img src="images/blood-donor.jpg" alt="Blood Donot" style="border:1px #000 solid" class="img-fluid" />
-				
-						<h3><?php echo htmlentities($result->FullName);?>
-						</h3>
+	$bloodGroups = array();
+	if ($query->rowCount() > 0) {
+		foreach ($results as $result) {
+			$bloodGroups[$result->BloodGroup] = true;
+		}
+	}
+				?>
+				<div class="donor-filter-bar">
+					<div class="donor-filter-field">
+						<label for="donor-blood-filter">Blood Group</label>
+						<select id="donor-blood-filter">
+							<option value="">All blood groups</option>
+							<?php foreach (array_keys($bloodGroups) as $bloodGroup) { ?>
+								<option value="<?php echo htmlentities($bloodGroup, ENT_QUOTES, 'UTF-8');?>"><?php echo htmlentities($bloodGroup);?></option>
+							<?php } ?>
+						</select>
 					</div>
-					<div class="price-bottom p-4">
-
-
-<table class="table table-bordered">
-
-    <tbody>
-      <tr>
-        <th>Gender</th>
-        <td><?php echo htmlentities($result->Gender);?></td>
-      </tr>
-      <tr>
-        <td>Blood Group</td>
-        <td><?php echo htmlentities($result->BloodGroup);?></td>
-      </tr>
-      <tr>
-        <td>Mobile No.</td>
-        <td><?php echo htmlentities($result->MobileNumber);?></td>
-      </tr>
-
-         <tr>
-        <td>Email ID</td>
-        <td><?php echo htmlentities($result->EmailId);?></td>
-      </tr>
-
-               <tr>
-        <td>Age</td>
-        <td><?php echo htmlentities($result->Age);?></td>
-      </tr>
-
-        <tr>
-        <td>Address</td>
-        <td><?php echo htmlentities($result->Address);?></td>
-      </tr>
-
-<tr>
-        <td>Message</td>
-        <td><?php echo htmlentities($result->Message);?></td>
-      </tr>
-
-    </tbody>
-</table>
-<a class="btn btn-primary" style="color:#fff"  href="contact-blood.php?cid=<?php echo $result->id;?>">Request</a>
+					<div class="donor-filter-field donor-search-field">
+						<label for="donor-search">Search by name or address</label>
+						<input id="donor-search" type="search" placeholder="Search donors..." autocomplete="off">
 					</div>
-				</div><br>
-			<?php }} ?>
-			
-			
-			</div>
+				</div>
+				<div class="donor-grid" id="donor-grid">
+				<?php if ($query->rowCount() > 0) {
+					foreach ($results as $result) { ?>
+					<article class="donor-card"
+						data-blood-group="<?php echo htmlentities($result->BloodGroup, ENT_QUOTES, 'UTF-8');?>"
+						data-name="<?php echo htmlentities($result->FullName, ENT_QUOTES, 'UTF-8');?>"
+						data-address="<?php echo htmlentities($result->Address, ENT_QUOTES, 'UTF-8');?>">
+						<div class="donor-card-header">
+							<div class="donor-card-identity">
+								<div class="donor-avatar" aria-hidden="true">
+									<img src="images/blood-donor.jpg" alt="">
+								</div>
+								<h3><?php echo htmlentities($result->FullName);?></h3>
+							</div>
+							<span class="donor-blood-group"><?php echo htmlentities($result->BloodGroup);?></span>
+						</div>
+						<table class="donor-details-table">
+							<tbody>
+								<tr>
+									<th scope="row">Gender</th>
+									<td><?php echo htmlentities($result->Gender);?></td>
+								</tr>
+								<tr>
+									<th scope="row">Blood Group</th>
+									<td><?php echo htmlentities($result->BloodGroup);?></td>
+								</tr>
+								<tr>
+									<th scope="row">Mobile No.</th>
+									<td><?php echo htmlentities($result->MobileNumber);?></td>
+								</tr>
+								<tr>
+									<th scope="row">Email ID</th>
+									<td><?php echo htmlentities($result->EmailId);?></td>
+								</tr>
+								<tr>
+									<th scope="row">Age</th>
+									<td><?php echo htmlentities($result->Age);?></td>
+								</tr>
+								<tr>
+									<th scope="row">Address</th>
+									<td><?php echo htmlentities($result->Address);?></td>
+								</tr>
+								<tr>
+									<th scope="row">Message</th>
+									<td class="donor-message"><?php echo htmlentities($result->Message);?></td>
+								</tr>
+							</tbody>
+						</table>
+						<a class="donor-request-button" href="contact-blood.php?cid=<?php echo $result->id;?>">Request Blood</a>
+					</article>
+				<?php }
+				} ?>
+				</div>
+				<p class="donor-empty-state" id="donor-empty-state" hidden>No donors match your filters.</p>
 			</div>
 		</div>
 	</div>
@@ -192,6 +204,37 @@ foreach($results as $result)
 
 	<script src="js/bootstrap.js"></script>
 	<!-- Necessary-JavaScript-File-For-Bootstrap -->
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			var bloodFilter = document.getElementById('donor-blood-filter');
+			var searchInput = document.getElementById('donor-search');
+			var cards = Array.prototype.slice.call(document.querySelectorAll('#donor-grid .donor-card'));
+			var emptyState = document.getElementById('donor-empty-state');
+
+			function filterDonors() {
+				var selectedBloodGroup = bloodFilter.value;
+				var searchTerm = searchInput.value.trim().toLocaleLowerCase();
+				var visibleCount = 0;
+
+				cards.forEach(function (card) {
+					var matchesBloodGroup = !selectedBloodGroup || card.getAttribute('data-blood-group') === selectedBloodGroup;
+					var searchableText = (card.getAttribute('data-name') + ' ' + card.getAttribute('data-address')).toLocaleLowerCase();
+					var matchesSearch = !searchTerm || searchableText.indexOf(searchTerm) !== -1;
+					card.hidden = !(matchesBloodGroup && matchesSearch);
+
+					if (!card.hidden) {
+						visibleCount += 1;
+					}
+				});
+
+				emptyState.hidden = visibleCount > 0;
+			}
+
+			bloodFilter.addEventListener('change', filterDonors);
+			searchInput.addEventListener('input', filterDonors);
+		});
+	</script>
 
 	<!-- //Js files -->
 

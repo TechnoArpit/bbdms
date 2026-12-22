@@ -28,6 +28,7 @@ include('includes/config.php');
 	<link rel="stylesheet" href="css/fontawesome-all.css">
 	<!-- Font-Awesome-Icons-CSS -->
 	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+	<link rel="stylesheet" href="css/modern-frontend.css?v=20261222-1945">
 	<!-- //Custom-Files -->
 	<style>
 		#nearbyDonorMap {
@@ -56,15 +57,14 @@ include('includes/config.php');
 	</style>
 
 	<!-- Web-Fonts -->
-	<link href="//fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-	    rel="stylesheet">
-	<link href="//fonts.googleapis.com/css?family=Roboto+Condensed:300,300i,400,400i,700,700i&amp;subset=cyrillic,cyrillic-ext,greek,greek-ext,latin-ext,vietnamese"
-	    rel="stylesheet">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
 	<!-- //Web-Fonts -->
 
 </head>
 
-<body>
+<body class="search-donor-page">
 	<?php include('includes/header.php');?>
 
 	<!-- banner 2 -->
@@ -93,7 +93,7 @@ include('includes/config.php');
 				<h3 class="title">Find Nearby Donors</h3>
 				<span><i class="fas fa-map-marker-alt"></i></span>
 			</div>
-			<div class="row mb-4">
+			<div class="row mb-4 nearby-filter-card">
 				<div class="col-md-4 mb-3">
 					<label for="nearbyBloodGroup">Blood Group</label>
 					<select id="nearbyBloodGroup" class="form-control">
@@ -121,7 +121,7 @@ include('includes/config.php');
 				<div class="col-lg-8 mb-4">
 					<div id="nearbyDonorMap" aria-label="Map of nearby opted-in blood donors"></div>
 				</div>
-				<div class="col-lg-4">
+				<div class="col-lg-4 nearby-results-card">
 					<h4>Nearest donors</h4>
 					<ol id="nearbyDonorList"></ol>
 				</div>
@@ -132,7 +132,7 @@ include('includes/config.php');
 	<!-- contact -->
 	<div class="agileits-contact py-5">
 		<div class="py-xl-5 py-lg-3">
-			<form name="donar" method="post" style="padding-left: 30px;">
+			<form name="donar" method="post" class="donor-search-form">
 <div class="row">
 
 
